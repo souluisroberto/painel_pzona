@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoramento por Zona — CD04 Bahia</title>
+<style>
+:root {
+  --bg: #eef2f6;
+  --card: #ffffff;
+  --border: #cbd5e1;
+  --border-light: #e6ecf5;
+  --navy: #163269;
+  --navy-dark: #0f244d;
+  --navy-sub: #1e4082;
+  --royal: #1b428a;
+  --text: #0f172a;
+  --muted: #475569;
+  --green: #00965e;
+  --green-bg: #f0fdf4;
+  --green-border: #86efac;
+  --green-txt: #15803d;
+  --amber-bg: #fffbeb;
+  --amber-border: #fcd34d;
+  --amber-txt: #b45309;
+  --red: #dc2626;
+  --red-bg: #fef2f2;
+  --red-border: #fca5a5;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: clamp(12px, 0.8vw, 13.5px);
+}
+
+.wrap {
+  height: 100%;
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: clamp(6px, 0.85vh, 11px) clamp(8px, 0.9vw, 14px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, 0.7vh, 8px);
+  overflow: hidden;
+}
+
+/* Top Bar */
+.topbar {
+  flex-shrink: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: clamp(6px, 0.75vh, 10px) clamp(9px, 0.95vw, 14px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: clamp(6px, 0.65vw, 10px);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.topbar.drag-over {
+  border: 2px dashed var(--navy);
+  background: #f0f5ff;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.brand-icon {
+  width: clamp(32px, 2.2vw, 38px);
+  height: clamp(32px, 2.2vw, 38px);
+  border-radius: 8px;
+  background: var(--navy);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-title {
+  font-size: clamp(13.5px, 1.05vw, 17px);
+  font-weight: 800;
+  color: var(--navy);
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+.brand-sub {
+  font-size: clamp(10.5px, 0.75vw, 12px);
+  color: var(--muted);
+  margin-top: 2px;
+  font-weight: 500;
+}
+
+/* Caixa com borda vermelha */
+.file-box {
+  border: 1.5px solid #ef4444;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: clamp(4px, 0.45vh, 5px) clamp(8px, 0.75vw, 12px);
+  display: flex;
+  align-items: center;
+  gap: clamp(7px, 0.8vw, 12px);
+}
+.file-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.file-slot-lbl {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.file-slot-val {
+  font-size: clamp(11px, 0.78vw, 12.5px);
+  font-weight: 800;
+  color: var(--red);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.file-slot.loaded .file-slot-val {
+  color: var(--green);
+}
+.file-divider {
+  width: 1px;
+  height: 22px;
+  background: var(--border-light);
+}
+
+/* Chips de KPI no topo */
+.kpi-strip {
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.45vw, 7px);
+  flex-wrap: wrap;
+}
+.kpi-chip {
+  background: #f8fafc;
+  border: 1px solid var(--border-light);
+  border-radius: 7px;
+  padding: clamp(4px, 0.5vh, 6px) clamp(7px, 0.65vw, 10px);
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.kpi-chip.danger {
+  background: var(--red-bg);
+  border-color: var(--red-border);
+}
+.kpi-chip.warn {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+}
+.kpi-chip-lbl {
+  font-size: clamp(9.5px, 0.68vw, 11px);
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.kpi-chip-val {
+  font-size: clamp(12px, 0.88vw, 14px);
+  font-weight: 800;
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.kpi-chip.danger .kpi-chip-val { color: var(--red); }
+.kpi-chip.warn .kpi-chip-val { color: var(--amber-txt); }
+
+/* Ações do Topo */
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.btn {
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--navy);
+  padding: clamp(5px, 0.58vh, 7px) clamp(8px, 0.7vw, 11px);
+  border-radius: 7px;
+  font-size: clamp(10.5px, 0.72vw, 12px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+.btn:hover { background: #f1f5f9; }
+.btn-navy {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+.btn-navy:hover {
+  background: var(--navy-dark);
+  border-color: var(--navy-dark);
+}
+.btn-green {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+.btn-green:hover { background: #007d4e; }
+.btn-outline-red {
+  border-color: var(--red-border);
+  color: var(--red);
+  background: #ffffff;
+}
+.btn-outline-red:hover { background: var(--red-bg); }
+
+/* Barra auxiliar compacta */
+.subbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 2px;
+}
+.subbar-left, .subbar-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.pill-info {
+  font-size: clamp(10.5px, 0.74vw, 12px);
+  color: var(--muted);
+  background: #ffffff;
+  border: 1px solid var(--border);
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.pill-info strong { color: var(--navy); }
+.cut-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: clamp(10.5px, 0.72vw, 11.5px);
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.cut-control input[type="month"] {
+  border: none;
+  background: transparent;
+  color: var(--navy);
+  font-weight: 800;
+  font-size: clamp(11px, 0.76vw, 12px);
+  outline: none;
+}
+.view-switch {
+  display: inline-flex;
+  background: #dfe6ef;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+}
+.view-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: clamp(10.5px, 0.72vw, 11.5px);
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.view-btn.active {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.msg-banner {
+  flex-shrink: 0;
+  background: var(--red-bg);
+  border: 1px solid #f87171;
+  color: #991b1b;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  display: none;
+}
+
+/* Grid de 4 Painéis — Proporção calibrada para zero corte lateral em qualquer monitor */
+.panels-4 {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.18fr) minmax(0, 1.18fr) minmax(0, 1.32fr);
+  gap: clamp(6px, 0.65vw, 10px);
+  align-items: stretch;
+  overflow: hidden;
+}
+.panel {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.panel-head {
+  flex-shrink: 0;
+  background: var(--navy);
+  color: #ffffff;
+  padding: clamp(7px, 0.8vh, 10px) clamp(8px, 0.75vw, 11px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 0.55vh, 7px);
+}
+.panel-title {
+  font-size: clamp(11px, 0.78vw, 13px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel-badge-white {
+  background: #ffffff;
+  color: var(--navy);
+  font-size: clamp(10px, 0.72vw, 11.5px);
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 6px;
+  align-self: center;
+  text-transform: uppercase;
+}
+.panel-search, .panel-select {
+  width: 100%;
+  background: #ffffff;
+  color: var(--text);
+  border: none;
+  border-radius: 6px;
+  padding: clamp(4px, 0.5vh, 6px) 9px;
+  font-size: clamp(11px, 0.76vw, 12.5px);
+  font-weight: 700;
+  outline: none;
+}
+.panel-select {
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+/* Área de rolagem interna exclusiva de cada painel */
+.panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #ffffff;
+}
+.panel-body::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.panel-body::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 99px;
+}
+.panel-body::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Tabelas compactas e auto-ajustáveis */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(11px, 0.78vw, 13.5px);
+}
+thead th {
+  background: var(--navy-sub);
+  color: #ffffff;
+  font-size: clamp(9.5px, 0.68vw, 11.5px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+  padding: clamp(6px, 0.75vh, 9px) clamp(2px, 0.35vw, 6px);
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  white-space: nowrap;
+  user-select: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background 0.15s ease;
+}
+thead th:last-child { border-right: none; }
+thead th.sortable { cursor: pointer; }
+thead th.sortable:hover { background: #264d99; }
+thead th.sort-active { background: #152f63; }
+.sort-ind {
+  display: inline-block;
+  margin-left: 2px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 800;
+}
+thead th.sort-active .sort-ind {
+  color: #fde047;
+}
+
+tbody td {
+  padding: clamp(5px, 0.72vh, 9px) clamp(2px, 0.35vw, 6px);
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+  color: var(--text);
+  background: #ffffff;
+}
+tbody tr:hover td {
+  background: #f4f8ff;
+}
+tbody tr.selected-row td {
+  background: #e8f0fe !important;
+}
+td.ctr { text-align: center; }
+td.num { text-align: right; }
+td.left { text-align: left; }
+
+/* Rank Badges */
+.rank-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(22px, 1.7vw, 29px);
+  height: clamp(20px, 2vh, 24px);
+  padding: 0 4px;
+  border-radius: 5px;
+  font-size: clamp(10px, 0.7vw, 12px);
+  font-weight: 800;
+  background: #e8eef7;
+  color: #2b4570;
+}
+.rank-box.top1 {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+/* Identificadores em azul royal limpo */
+.id-royal {
+  color: var(--royal);
+  font-weight: 700;
+  font-size: clamp(11px, 0.78vw, 13.5px);
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+/* Pills verdes com borda fina */
+.pill-zone {
+  display: inline-block;
+  background: var(--green-bg);
+  border: 1px solid var(--green-border);
+  color: var(--green-txt);
+  font-weight: 700;
+  font-size: clamp(9.5px, 0.68vw, 11.5px);
+  padding: 1.5px clamp(4px, 0.38vw, 7px);
+  border-radius: 5px;
+  margin: 1px 1.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.pill-zone.unassigned {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  color: var(--red);
+  font-size: clamp(9px, 0.62vw, 10.5px);
+  padding: 1.5px 4px;
+}
+
+/* Pills limpos de PVPS */
+.pill-pvps {
+  display: inline-block;
+  padding: 1.5px clamp(4px, 0.42vw, 7px);
+  border-radius: 5px;
+  font-size: clamp(10px, 0.7vw, 12px);
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+.pill-pvps.bad {
+  background: var(--red-bg);
+  border: 1px solid var(--red-border);
+  color: var(--red);
+}
+.pill-pvps.warn {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  color: var(--amber-txt);
+}
+.pill-pvps.ok {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: var(--muted);
+}
+
+/* Valores numéricos e monetários limpos */
+.val-strong {
+  font-weight: 800;
+  font-size: clamp(11px, 0.78vw, 13.5px);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.val-zero {
+  font-weight: 600;
+  font-size: clamp(10.5px, 0.75vw, 13px);
+  color: #64748b;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sub-motivo {
+  font-size: clamp(9.5px, 0.64vw, 11px);
+  color: #64748b;
+  font-weight: 500;
+  margin-top: 1px;
+  max-width: clamp(64px, 6.2vw, 125px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.motivo-cell {
+  max-width: clamp(72px, 7.2vw, 145px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #334155;
+  font-size: clamp(10px, 0.7vw, 12.5px);
+}
+
+/* Rodapé Verde Consolidado */
+.panel-green-footer {
+  flex-shrink: 0;
+  background: var(--green);
+  color: #ffffff;
+  padding: clamp(7px, 0.8vh, 10px) clamp(8px, 0.8vw, 12px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  font-size: clamp(10px, 0.72vw, 12.5px);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+}
+.panel-green-footer span:last-child {
+  font-size: clamp(12px, 0.9vw, 15px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: nowrap;
+}
+
+/* Modo Tabela Completa Expandida */
+.full-table-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+.full-table-card.active { display: flex; }
+.full-table-card .panel-body { overflow-x: auto; }
+.panels-4.hidden { display: none; }
+
+.empty-state {
+  height: 100%;
+  padding: 20px 12px;
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: clamp(11.5px, 0.78vw, 13px);
+}
+.empty-state strong {
+  color: var(--navy);
+  font-size: clamp(13px, 0.9vw, 14.5px);
+}
+
+.credit-footer {
+  flex-shrink: 0;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+/* Modal Equipe / Zonas */
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 999;
+}
+.modal-bg.open { display: flex; }
+.modal {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  max-width: 700px;
+  width: 100%;
+  overflow: hidden;
+  box-shadow: 0 20px 25px -5px rgba(0,0,0,0.15);
+}
+.modal-head {
+  background: var(--navy);
+  color: #ffffff;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.modal-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+.ow-row {
+  display: grid;
+  grid-template-columns: 165px 1fr 40px;
+  gap: 8px;
+  align-items: center;
+}
+.ow-row input {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 11px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* Apenas em telas muito estreitas (<= 900px) libera rolagem vertical */
+@media (max-width: 900px) {
+  html, body {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+  .wrap {
+    height: auto;
+    overflow: visible;
+  }
+  .panels-4 {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  .panel {
+    height: 460px;
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="dropZone">
+  <div class="msg-banner" id="msgBox"></div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="topbar" id="topBar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">PAINEL OPERACIONAL — MONITORAMENTO POR ZONA (CD04 BAHIA)</div>
+        <div class="brand-sub" id="fileSummarySub">Selecione ou arraste as planilhas de Avarias, Estoque e PVPS (.xlsx, .xls ou .csv)</div>
+      </div>
+    </div>
+
+    <!-- Caixa com borda vermelha -->
+    <div class="file-box">
+      <div class="file-slot" id="slotAv">
+        <span class="file-slot-lbl">AVARIAS</span>
+        <span class="file-slot-val" id="stAv">AGUARDANDO</span>
+      </div>
+      <div class="file-divider"></div>
+      <div class="file-slot" id="slotEst">
+        <span class="file-slot-lbl">ESTOQUE</span>
+        <span class="file-slot-val" id="stEst">AGUARDANDO</span>
+      </div>
+      <div class="file-divider"></div>
+      <div class="file-slot" id="slotPv">
+        <span class="file-slot-lbl">PVPS</span>
+        <span class="file-slot-val" id="stPv">AGUARDANDO</span>
+      </div>
+    </div>
+
+    <!-- Chips de KPI -->
+    <div class="kpi-strip">
+      <div class="kpi-chip danger">
+        <span class="kpi-chip-lbl">AVARIAS</span>
+        <span class="kpi-chip-val" id="kAvRs">R$ 0,00</span>
+      </div>
+      <div class="kpi-chip warn">
+        <span class="kpi-chip-lbl">PVPS NC / OCORR.</span>
+        <span class="kpi-chip-val" id="kPvNc">0 / 0</span>
+      </div>
+      <div class="kpi-chip">
+        <span class="kpi-chip-lbl">MOV. ESTOQUE</span>
+        <span class="kpi-chip-val" id="kEst">R$ 0,00</span>
+      </div>
+      <div class="kpi-chip">
+        <span class="kpi-chip-lbl">FORA DA LISTA</span>
+        <span class="kpi-chip-val" id="kUnCount">0</span>
+      </div>
+    </div>
+
+    <!-- Botões de Ação -->
+    <div class="top-actions">
+      <label for="inFiles" class="btn btn-navy">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        Carregar Arquivos
+      </label>
+      <input type="file" id="inFiles" accept=".xlsx,.xls,.csv" multiple style="display:none;">
+      <button type="button" class="btn" id="btnOwners">Equipe / Zonas</button>
+      <button type="button" class="btn btn-green" id="btnCsv">Exportar .CSV</button>
+      <button type="button" class="btn btn-outline-red" id="btnClear">Limpar</button>
+    </div>
+  </header>
+
+  <!-- Sub-barra de controle -->
+  <div class="subbar">
+    <div class="subbar-left">
+      <span class="pill-info" id="kCovInfo"><strong>31</strong> zonas atribuídas • <strong>10</strong> responsáveis</span>
+      <span class="pill-info" id="kPvDetail"><strong>0</strong> vencidos • <strong>0</strong> pendentes PUL • <strong>0</strong> un. avariadas</span>
+      <span class="pill-info" id="kUnListPill" style="display:none;">Zonas fora da lista: <strong id="kUnListTxt"></strong></span>
+    </div>
+    <div class="subbar-right">
+      <label class="cut-control">
+        Corte Validade:
+        <input type="month" id="cutMonth" value="2026-11">
+      </label>
+      <div class="view-switch">
+        <button type="button" class="view-btn active" data-view="panels">Painel 4 Colunas</button>
+        <button type="button" class="view-btn" data-view="full">Tabela Completa</button>
+      </div>
+      <button type="button" class="btn" id="btnFullscreen" title="Expandir em Tela Cheia">Tela Cheia</button>
+    </div>
+  </div>
+
+  <!-- Layout de 4 Painéis Lado a Lado -->
+  <main class="panels-4" id="panels4">
+    <!-- PAINEL 1: Ranking por Responsável -->
+    <section class="panel">
+      <div class="panel-head">
+        <select class="panel-select" id="selRankMode">
+          <option value="avaria">RANKING POR AVARIA (R$)</option>
+          <option value="pvps">RANKING POR PVPS NÃO CONFORME</option>
+          <option value="estoque">RANKING POR MOV. ESTOQUE</option>
+        </select>
+        <div class="panel-title">RANKING RESPONSÁVEIS — GERAL</div>
+      </div>
+      <div class="panel-body" id="p1Body">
+        <div class="empty-state">
+          <strong>Aguardando planilhas</strong>
+          <span>Clique em "Carregar Arquivos" no topo.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAINEL 2: Top 10 Zonas Críticas -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">TOP 10 ZONAS CRÍTICAS</div>
+        <div class="panel-badge-white" id="p2Badge">0 ZONAS</div>
+      </div>
+      <div class="panel-body" id="p2Body">
+        <div class="empty-state">
+          <strong>Sem dados carregados</strong>
+          <span>As zonas com maior avaria aparecerão aqui.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAINEL 3: Todos os Responsáveis + Rodapé Verde Consolidado -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title" id="p3Title">TODOS OS RESPONSÁVEIS (10)</div>
+        <input type="text" class="panel-search" id="qOwner" placeholder="Buscar responsável/zona...">
+      </div>
+      <div class="panel-body" id="p3Body">
+        <div class="empty-state">
+          <strong>Resumo consolidado</strong>
+          <span>Clique em um responsável para filtrar o detalhe ao lado.</span>
+        </div>
+      </div>
+      <div class="panel-green-footer">
+        <span>TOTAL CONSOLIDADO AVARIAS:</span>
+        <span id="p3FooterTotal">R$ 0,00</span>
+      </div>
+    </section>
+
+    <!-- PAINEL 4: Detalhe por Zona -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title" id="p4Title">DETALHE POR ZONA</div>
+        <input type="text" class="panel-search" id="qZone" placeholder="Filtrar zona/motivo...">
+      </div>
+      <div class="panel-body" id="p4Body">
+        <div class="empty-state">
+          <strong>Detalhamento por endereço</strong>
+          <span>Exibe avarias, motivo principal, estoque e PVPS por zona.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modo Tabela Completa (todas as colunas juntas) -->
+  <section class="full-table-card" id="fullTableCard">
+    <div class="panel-head" style="flex-direction:row; justify-content:space-between; align-items:center;">
+      <div class="panel-title" style="text-align:left;">CONSOLIDADO COMPLETO POR RESPONSÁVEL (TODAS AS MÉTRICAS)</div>
+      <input type="text" class="panel-search" id="qFull" placeholder="Filtrar responsável, zona ou motivo..." style="max-width:300px;">
+    </div>
+    <div class="panel-body" id="fullTableBody"></div>
+  </section>
+
+  <footer class="credit-footer">
+    DESENVOLVIDO POR LUIS ROBERTO DOS ANJOS BRAGA
+  </footer>
+</div>
+
+<!-- Modal Configurar Equipe / Zonas -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head">CONFIGURAR RESPONSÁVEIS E ZONAS — CD04 BAHIA</div>
+    <div class="modal-body">
+      <p style="font-size:13.5px; color:var(--muted);">Separe as zonas por vírgula (ex: NB2, NB3, PB6, TB1).</p>
+      <div id="owList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px;">
+        <button type="button" class="btn" id="btnAddOw">+ Adicionar Responsável</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline-red" id="btnResetOw">Restaurar Padrão</button>
+          <button type="button" class="btn" id="btnCancelOw">Fechar</button>
+          <button type="button" class="btn btn-navy" id="btnSaveOw">Salvar e Recalcular</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const DEFAULT_OWNERS = {
+    'Lauana': ['MB1', 'MB2', 'PB3'],
+    'Levy': ['MB3', 'MB4', 'PB4'],
+    'Mel': ['MB5', 'NB1', 'PB5'],
+    'Luis': ['NB2', 'NB3', 'PB6', 'TB1'],
+    'Matheus': ['NB4', 'NB5', 'PB7'],
+    'Jeferson': ['AL1', 'DB1', 'PB8'],
+    'Anderson': ['PB1', 'PB2'],
+    'Rian': ['PB9', 'PB10', 'PB11'],
+    'Lucas': ['PB12', 'PB13', 'PB14'],
+    'Ninho': ['PB15', 'PB16', 'PB17']
+  };
+  const STORAGE_KEY = 'cd04_zona_owners_v13';
+
+  let owners = loadOwners();
+  let avRows = [];
+  let estRows = [];
+  let pvRows = [];
+  let ownerSummary = [];
+  let zoneSummary = [];
+  let selectedOwner = null;
+
+  const sortState = {
+    p1: { key: 'metric', dir: 'desc' },
+    p2: { key: 'avariaRS', dir: 'desc' },
+    p3: { key: 'avariaRS', dir: 'desc' },
+    p4: { key: 'avariaRS', dir: 'desc' },
+    full: { key: 'avariaRS', dir: 'desc' }
+  };
+
+  function toggleSort(tableId, key) {
+    const st = sortState[tableId];
+    if (!st) return;
+    if (st.key === key) {
+      st.dir = st.dir === 'desc' ? 'asc' : 'desc';
+    } else {
+      st.key = key;
+      st.dir = 'desc';
+    }
+    renderAllPanels();
+  }
+
+  function thHtml(tableId, key, label, alignClass) {
+    const st = sortState[tableId];
+    const isActive = st && st.key === key;
+    const arrow = isActive ? (st.dir === 'desc' ? '↓' : '↑') : '↕';
+    const cls = ['sortable', alignClass || '', isActive ? 'sort-active' : ''].filter(Boolean).join(' ');
+    return '<th class="' + cls + '" data-sort-table="' + tableId + '" data-sort-key="' + key + '" title="Clique para ordenar (Maior ↔ Menor)">' +
+      label + '<span class="sort-ind">' + arrow + '</span></th>';
+  }
+
+  function cmpNatural(a, b) {
+    return String(a || '').localeCompare(String(b || ''), 'pt-BR', { numeric: true, sensitivity: 'base' });
+  }
+
+  function sortItems(arr, tableId, extraGetter) {
+    const st = sortState[tableId];
+    if (!st || !st.key) return arr.slice();
+    const mult = st.dir === 'desc' ? -1 : 1;
+    const key = st.key;
+
+    return arr.slice().sort((a, b) => {
+      let va = extraGetter ? extraGetter(a, key) : undefined;
+      let vb = extraGetter ? extraGetter(b, key) : undefined;
+
+      if (va === undefined) {
+        if (key === 'zonas') {
+          const diffLen = (a.zonas ? a.zonas.length : 0) - (b.zonas ? b.zonas.length : 0);
+          if (diffLen !== 0) return diffLen * mult;
+          return cmpNatural((a.zonas || []).join(','), (b.zonas || []).join(',')) * mult;
+        }
+        if (key === 'pvpsNcOc') {
+          const d1 = (a.pvpsNc || 0) - (b.pvpsNc || 0);
+          if (d1 !== 0) return d1 * mult;
+          return ((a.pvpsOcorr || 0) - (b.pvpsOcorr || 0)) * mult;
+        }
+        if (key === 'vazioObst') {
+          const d1 = ((a.pvpsVazio || 0) + (a.pvpsObst || 0)) - ((b.pvpsVazio || 0) + (b.pvpsObst || 0));
+          if (d1 !== 0) return d1 * mult;
+          return ((a.pvpsVazio || 0) - (b.pvpsVazio || 0)) * mult;
+        }
+        va = a[key];
+        vb = b[key];
+      }
+
+      if (typeof va === 'number' && typeof vb === 'number') {
+        if (va !== vb) return (va - vb) * mult;
+      } else {
+        const c = cmpNatural(va, vb);
+        if (c !== 0) return c * mult;
+      }
+      return ((a.avariaRS || 0) - (b.avariaRS || 0)) * -1;
+    });
+  }
+
+  function notify(txt) {
+    const el = document.getElementById('msgBox');
+    el.textContent = txt;
+    el.style.display = txt ? 'block' : 'none';
+  }
+
+  function loadOwners() {
+    try {
+      const s = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cd04_zona_owners_v11') || localStorage.getItem('cd04_zona_owners_v10') || localStorage.getItem('cd04_zona_owners_v9');
+      if (s) return JSON.parse(s);
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_OWNERS));
+  }
+
+  function brlCompact(v) {
+    const n = Number(v) || 0;
+    return 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function str(v) {
+    return v === null || v === undefined ? '' : String(v).trim();
+  }
+
+  function num(v) {
+    if (typeof v === 'number') return isNaN(v) ? 0 : v;
+    if (!v) return 0;
+    let s = String(v).replace(/R\$/g, '').trim();
+    if (s.indexOf(',') > -1 && s.indexOf('.') > -1) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else if (s.indexOf(',') > -1) {
+      s = s.replace(',', '.');
+    }
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  async function decompressDeflateRaw(bytes) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error('Navegador sem suporte a DecompressionStream para descompactar .xlsx');
+    }
+    const ds = new DecompressionStream('deflate-raw');
+    const writer = ds.writable.getWriter();
+    writer.write(bytes);
+    writer.close();
+    const out = await new Response(ds.readable).arrayBuffer();
+    return new Uint8Array(out);
+  }
+
+  async function unzipEntries(arrayBuffer) {
+    const view = new DataView(arrayBuffer);
+    const bytes = new Uint8Array(arrayBuffer);
+    let eocdOffset = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset < 0) throw new Error('Arquivo ZIP/XLSX inválido');
+
+    const cdEntries = view.getUint16(eocdOffset + 10, true);
+    let cdOffset = view.getUint32(eocdOffset + 16, true);
+    const entries = {};
+
+    for (let idx = 0; idx < cdEntries; idx++) {
+      if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+      const method = view.getUint16(cdOffset + 10, true);
+      const compSize = view.getUint32(cdOffset + 20, true);
+      const nameLen = view.getUint16(cdOffset + 28, true);
+      const extraLen = view.getUint16(cdOffset + 30, true);
+      const commentLen = view.getUint16(cdOffset + 32, true);
+      const localOffset = view.getUint32(cdOffset + 42, true);
+      const name = new TextDecoder('utf-8').decode(bytes.slice(cdOffset + 46, cdOffset + 46 + nameLen));
+
+      const locNameLen = view.getUint16(localOffset + 26, true);
+      const locExtraLen = view.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + locNameLen + locExtraLen;
+      const compData = bytes.slice(dataStart, dataStart + compSize);
+
+      if (method === 0) {
+        entries[name] = compData;
+      } else if (method === 8) {
+        entries[name] = await decompressDeflateRaw(compData);
+      }
+
+      cdOffset += 46 + nameLen + extraLen + commentLen;
+    }
+    return entries;
+  }
+
+  function colToIndex(ref) {
+    const m = String(ref || '').match(/^([A-Z]+)/i);
+    if (!m) return 0;
+    const s = m[1].toUpperCase();
+    let n = 0;
+    for (let i = 0; i < s.length; i++) {
+      n = n * 26 + (s.charCodeAt(i) - 64);
+    }
+    return n - 1;
+  }
+
+  function parseCsvText(text) {
+    const sep = text.indexOf(';') > -1 && text.indexOf(';') >= text.indexOf(',') ? ';' : ',';
+    const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+    if (lines.length === 0) return [];
+    const headers = lines[0].split(sep).map(h => h.replace(/^"|"$/g, '').trim());
+    const out = [];
+    for (let i = 1; i < lines.length; i++) {
+      const cells = lines[i].split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+      const row = {};
+      headers.forEach((h, idx) => { row[h] = cells[idx] !== undefined ? cells[idx] : ''; });
+      out.push(row);
+    }
+    return out;
+  }
+
+  async function readWorkbookSheets(file) {
+    const lowerName = file.name.toLowerCase();
+    if (lowerName.endsWith('.csv')) {
+      const txt = await file.text();
+      return { sheetNames: ['CSV'], rowsBySheet: { 'CSV': parseCsvText(txt) } };
+    }
+
+    const buf = await file.arrayBuffer();
+    const zip = await unzipEntries(buf);
+    const dec = new TextDecoder('utf-8');
+    const domParser = new DOMParser();
+
+    const sharedStrings = [];
+    if (zip['xl/sharedStrings.xml']) {
+      const ssDoc = domParser.parseFromString(dec.decode(zip['xl/sharedStrings.xml']), 'application/xml');
+      const sis = ssDoc.getElementsByTagName('si');
+      for (let i = 0; i < sis.length; i++) {
+        const ts = sis[i].getElementsByTagName('t');
+        let full = '';
+        for (let j = 0; j < ts.length; j++) full += ts[j].textContent || '';
+        sharedStrings.push(full);
+      }
+    }
+
+    const wbDoc = domParser.parseFromString(dec.decode(zip['xl/workbook.xml']), 'application/xml');
+    const relsDoc = domParser.parseFromString(dec.decode(zip['xl/_rels/workbook.xml.rels']), 'application/xml');
+    const relMap = {};
+    const rels = relsDoc.getElementsByTagName('Relationship');
+    for (let i = 0; i < rels.length; i++) {
+      relMap[rels[i].getAttribute('Id')] = rels[i].getAttribute('Target');
+    }
+
+    const sheetEls = wbDoc.getElementsByTagName('sheet');
+    const sheetNames = [];
+    const rowsBySheet = {};
+
+    for (let i = 0; i < sheetEls.length; i++) {
+      const sName = sheetEls[i].getAttribute('name') || ('Sheet' + (i + 1));
+      const rId = sheetEls[i].getAttribute('r:id') || sheetEls[i].getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      let target = relMap[rId] || ('worksheets/sheet' + (i + 1) + '.xml');
+      target = target.replace(/^\/+/, '');
+      if (!target.startsWith('xl/')) target = 'xl/' + target;
+
+      sheetNames.push(sName);
+      if (!zip[target]) {
+        rowsBySheet[sName] = [];
+        continue;
+      }
+
+      const shDoc = domParser.parseFromString(dec.decode(zip[target]), 'application/xml');
+      const rowEls = shDoc.getElementsByTagName('row');
+      const grid = [];
+
+      for (let r = 0; r < rowEls.length; r++) {
+        const cells = rowEls[r].getElementsByTagName('c');
+        const rowArr = [];
+        for (let c = 0; c < cells.length; c++) {
+          const cell = cells[c];
+          const ref = cell.getAttribute('r') || '';
+          const colIdx = ref ? colToIndex(ref) : c;
+          const t = cell.getAttribute('t');
+          let val = '';
+
+          if (t === 's') {
+            const vEl = cell.getElementsByTagName('v')[0];
+            const idxStr = vEl ? parseInt(vEl.textContent, 10) : -1;
+            val = idxStr >= 0 && sharedStrings[idxStr] !== undefined ? sharedStrings[idxStr] : '';
+          } else if (t === 'inlineStr') {
+            const tEl = cell.getElementsByTagName('t')[0];
+            val = tEl ? (tEl.textContent || '') : '';
+          } else {
+            const vEl = cell.getElementsByTagName('v')[0];
+            val = vEl ? (vEl.textContent || '') : '';
+          }
+          rowArr[colIdx] = val;
+        }
+        grid.push(rowArr);
+      }
+
+      if (grid.length === 0) {
+        rowsBySheet[sName] = [];
+        continue;
+      }
+
+      const headers = grid[0].map((h, idx) => str(h) || ('Col_' + idx));
+      const objs = [];
+      for (let r = 1; r < grid.length; r++) {
+        const gRow = grid[r];
+        if (!gRow || gRow.every(x => str(x) === '')) continue;
+        const obj = {};
+        headers.forEach((h, cIdx) => {
+          obj[h] = gRow[cIdx] !== undefined ? gRow[cIdx] : '';
+        });
+        objs.push(obj);
+      }
+      rowsBySheet[sName] = objs;
+    }
+
+    return { sheetNames, rowsBySheet };
+  }
+
+  function pickSheetRows(wbData, preferred) {
+    for (let i = 0; i < preferred.length; i++) {
+      const p = preferred[i].toLowerCase();
+      const found = wbData.sheetNames.find(n => n.trim().toLowerCase() === p);
+      if (found) return wbData.rowsBySheet[found] || [];
+    }
+    return wbData.rowsBySheet[wbData.sheetNames[0]] || [];
+  }
+
+  function detectKind(wbData, fname) {
+    const names = wbData.sheetNames.map(n => n.trim().toLowerCase());
+    const f = fname.toLowerCase();
+    if (names.indexOf('detalhes') > -1 || f.indexOf('avaria') > -1) return 'av';
+    if (names.indexOf('mov por zona') > -1 || f.indexOf('estoque') > -1) return 'est';
+    if (names.indexOf('auditorias') > -1 || f.indexOf('pvps') > -1) return 'pv';
+    return null;
+  }
+
+  async function ingestFile(file) {
+    try {
+      const wbData = await readWorkbookSheets(file);
+      const kind = detectKind(wbData, file.name);
+
+      if (kind === 'av') {
+        const rows = pickSheetRows(wbData, ['Detalhes', 'Avarias']);
+        avRows = rows.map(r => ({
+          zona: str(r['Zona (SEP)'] || r['Zona'] || r['ZONA']),
+          valor: num(r['Valor total (R$)'] || r['Valor Total'] || r['Valor']),
+          qtd: num(r['Qtd'] || r['Quantidade'] || r['QTD']),
+          motivo: str(r['Motivo'] || r['MOTIVO']) || '-',
+          situacao: str(r['Situação'] || r['Situacao'] || r['SITUACAO']) || '-'
+        })).filter(r => r.zona !== '');
+        document.getElementById('slotAv').classList.add('loaded');
+        document.getElementById('stAv').textContent = avRows.length + ' LINHAS';
+        notify('');
+      } else if (kind === 'est') {
+        const rows = pickSheetRows(wbData, ['Mov por Zona', 'Movimentacao', 'Estoque']);
+        estRows = rows.map(r => ({
+          zona: str(r['Zona'] || r['ZONA'] || r['Zona (SEP)']),
+          valorTotal: num(r['ValorTotal'] || r['Valor Total'] || r['Valor'])
+        })).filter(r => r.zona !== '');
+        document.getElementById('slotEst').classList.add('loaded');
+        document.getElementById('stEst').textContent = estRows.length + ' LINHAS';
+        notify('');
+      } else if (kind === 'pv') {
+        const rows = pickSheetRows(wbData, ['Auditorias', 'PVPS']);
+        pvRows = rows.map(r => {
+          const pul = str(r['ENDERECO_PUL'] || r['Endereco_PUL']);
+          return {
+            zonaSep: str(r['ZONA'] || r['Zona']),
+            zonaPul: pul ? pul.split('.')[0].trim() : '',
+            sitAud: str(r['SIT_AUD']),
+            valSep: r['VAL_CONF_SEP'],
+            valPul: r['VAL_CONF_PUL'],
+            endSitSep: str(r['END_SITUACAO_SEP']),
+            endSitPul: str(r['END_SITUACAO_PUL'])
+          };
+        });
+        document.getElementById('slotPv').classList.add('loaded');
+        document.getElementById('stPv').textContent = pvRows.length + ' LINHAS';
+        notify('');
+      } else {
+        notify('Arquivo "' + file.name + '" não reconhecido. Verifique se o nome ou a aba corresponde a Avarias, Estoque ou PVPS.');
+      }
+    } catch (err) {
+      console.error(err);
+      notify('Erro ao ler "' + file.name + '": ' + err.message);
+    }
+  }
+
+  async function handleFiles(fileList) {
+    if (!fileList || fileList.length === 0) return;
+    const arr = Array.from(fileList);
+    for (let i = 0; i < arr.length; i++) {
+      await ingestFile(arr[i]);
+    }
+    const loadedCount = (avRows.length ? 1 : 0) + (estRows.length ? 1 : 0) + (pvRows.length ? 1 : 0);
+    document.getElementById('fileSummarySub').textContent =
+      loadedCount > 0
+        ? loadedCount + ' base(s) carregada(s) • ' + (avRows.length + estRows.length + pvRows.length) + ' registros processados'
+        : 'Selecione ou arraste as planilhas de Avarias, Estoque e PVPS (.xlsx, .xls ou .csv)';
+    recalc();
+  }
+
+  function isExp(val, cy, cm) {
+    if (val === null || val === undefined || str(val) === '') return false;
+    const p = str(val).split('/');
+    if (p.length === 2 && /^\d+$/.test(p[0]) && /^\d+$/.test(p[1])) {
+      let y = parseInt(p[1], 10);
+      if (y < 100) y += 2000;
+      const m = parseInt(p[0], 10);
+      return (y < cy) || (y === cy && m <= cm);
+    }
+    if (p.length === 3 && /^\d+$/.test(p[1]) && /^\d+$/.test(p[2])) {
+      let y = parseInt(p[2], 10);
+      if (y < 100) y += 2000;
+      const m = parseInt(p[1], 10);
+      return (y < cy) || (y === cy && m <= cm);
+    }
+    return false;
+  }
+
+  function topCat(items, field) {
+    if (!items || items.length === 0) return '-';
+    const map = {};
+    items.forEach(it => {
+      const k = it[field] || '-';
+      map[k] = (map[k] || 0) + it.valor;
+    });
+    const arr = Object.entries(map).sort((a, b) => b[1] - a[1]);
+    return arr.length ? arr[0][0] : '-';
+  }
+
+  function pickTopMap(mapObj) {
+    if (!mapObj) return '-';
+    let bestKey = '-';
+    let bestVal = -Infinity;
+    for (const [k, v] of Object.entries(mapObj)) {
+      if (v > bestVal) {
+        bestVal = v;
+        bestKey = k || '-';
+      }
+    }
+    return bestKey;
+  }
+
+  function recalc() {
+    const cut = (document.getElementById('cutMonth').value || '2026-11').split('-');
+    const cy = parseInt(cut[0], 10) || 2026;
+    const cm = parseInt(cut[1], 10) || 11;
+
+    const zToOwner = {};
+    Object.entries(owners).forEach(([person, list]) => {
+      list.forEach(z => { zToOwner[z] = person; });
+    });
+
+    const allZSet = new Set();
+    const avByZone = {};
+    let totAvRs = 0;
+    let totAvQtd = 0;
+
+    for (let i = 0; i < avRows.length; i++) {
+      const r = avRows[i];
+      if (!r.zona) continue;
+      allZSet.add(r.zona);
+      totAvRs += r.valor;
+      totAvQtd += r.qtd;
+
+      let az = avByZone[r.zona];
+      if (!az) {
+        az = { valor: 0, qtd: 0, motivos: {}, situacoes: {} };
+        avByZone[r.zona] = az;
+      }
+      az.valor += r.valor;
+      az.qtd += r.qtd;
+      const mKey = r.motivo || '-';
+      az.motivos[mKey] = (az.motivos[mKey] || 0) + r.valor;
+      const sKey = r.situacao || '-';
+      az.situacoes[sKey] = (az.situacoes[sKey] || 0) + r.valor;
+    }
+    totAvQtd = Math.round(totAvQtd);
+
+    const estByZone = {};
+    let totEst = 0;
+    for (let i = 0; i < estRows.length; i++) {
+      const r = estRows[i];
+      if (!r.zona) continue;
+      allZSet.add(r.zona);
+      totEst += r.valorTotal;
+      estByZone[r.zona] = (estByZone[r.zona] || 0) + r.valorTotal;
+    }
+
+    const pvByZone = {};
+    let tNc = 0;
+    let tOc = 0;
+    let tPend = 0;
+    let tVenc = 0;
+
+    function touchPvZone(z) {
+      let pz = pvByZone[z];
+      if (!pz) {
+        pz = { nc: 0, ocorr: 0, pendPul: 0, vencido: 0, vazio: 0, obst: 0, total: 0 };
+        pvByZone[z] = pz;
+      }
+      return pz;
+    }
+
+    for (let i = 0; i < pvRows.length; i++) {
+      const r = pvRows[i];
+      const isNc = r.sitAud === 'nao_conforme';
+      const isOc = r.sitAud === 'ocorrencia';
+      const isPend = r.sitAud === 'pendente_pul';
+      const exp = isExp(r.valSep, cy, cm) || isExp(r.valPul, cy, cm);
+      const isVazio = r.endSitSep === 'Vazio' || r.endSitPul === 'Vazio';
+      const isObst = r.endSitPul === 'Obstruído';
+
+      if (isNc) tNc++;
+      if (isOc) tOc++;
+      if (isPend) tPend++;
+      if (exp) tVenc++;
+
+      const z1 = r.zonaSep;
+      const z2 = (r.zonaPul && r.zonaPul !== z1) ? r.zonaPul : '';
+
+      if (z1) {
+        allZSet.add(z1);
+        const pz1 = touchPvZone(z1);
+        pz1.total++;
+        if (isNc) pz1.nc++;
+        if (isOc) pz1.ocorr++;
+        if (isPend) pz1.pendPul++;
+        if (exp) pz1.vencido++;
+        if (isVazio) pz1.vazio++;
+        if (isObst) pz1.obst++;
+      }
+      if (z2) {
+        allZSet.add(z2);
+        const pz2 = touchPvZone(z2);
+        pz2.total++;
+        if (isNc) pz2.nc++;
+        if (isOc) pz2.ocorr++;
+        if (isPend) pz2.pendPul++;
+        if (exp) pz2.vencido++;
+        if (isVazio) pz2.vazio++;
+        if (isObst) pz2.obst++;
+      }
+    }
+
+    const allZones = Array.from(allZSet).sort();
+    const assignedSet = new Set(Object.keys(zToOwner));
+    const unassignedList = allZones.filter(z => !assignedSet.has(z));
+
+    ownerSummary = Object.entries(owners).map(([person, zlist]) => {
+      let avRs = 0;
+      let avQtd = 0;
+      let estMov = 0;
+      let pvpsNc = 0;
+      let pvpsOcorr = 0;
+      let pvpsPendPul = 0;
+      let pvpsVencido = 0;
+      let pvpsVazio = 0;
+      let pvpsObst = 0;
+      const combMotivos = {};
+      const combSituacoes = {};
+
+      for (let i = 0; i < zlist.length; i++) {
+        const z = zlist[i];
+        const az = avByZone[z];
+        if (az) {
+          avRs += az.valor;
+          avQtd += az.qtd;
+          for (const [k, v] of Object.entries(az.motivos)) {
+            combMotivos[k] = (combMotivos[k] || 0) + v;
+          }
+          for (const [k, v] of Object.entries(az.situacoes)) {
+            combSituacoes[k] = (combSituacoes[k] || 0) + v;
+          }
+        }
+        if (estByZone[z]) estMov += estByZone[z];
+        const pz = pvByZone[z];
+        if (pz) {
+          pvpsNc += pz.nc;
+          pvpsOcorr += pz.ocorr;
+          pvpsPendPul += pz.pendPul;
+          pvpsVencido += pz.vencido;
+          pvpsVazio += pz.vazio;
+          pvpsObst += pz.obst;
+        }
+      }
+
+      return {
+        responsavel: person,
+        zonas: zlist,
+        avariaRS: avRs,
+        avariaQtd: Math.round(avQtd),
+        topMotivo: pickTopMap(combMotivos),
+        topSituacao: pickTopMap(combSituacoes),
+        pvpsNc,
+        pvpsOcorr,
+        pvpsPendPul,
+        pvpsVencido,
+        pvpsVazio,
+        pvpsObst,
+        movEstoque: estMov
+      };
+    }).sort((a, b) => (b.avariaRS - a.avariaRS) || (b.pvpsNc - a.pvpsNc) || (b.pvpsOcorr - a.pvpsOcorr));
+
+    zoneSummary = allZones.map(z => {
+      const az = avByZone[z];
+      const pz = pvByZone[z];
+      return {
+        zona: z,
+        responsavel: zToOwner[z] || 'FORA DA LISTA',
+        avariaRS: az ? az.valor : 0,
+        avariaQtd: az ? Math.round(az.qtd) : 0,
+        topMotivo: az ? pickTopMap(az.motivos) : '-',
+        topSituacao: az ? pickTopMap(az.situacoes) : '-',
+        pvpsNc: pz ? pz.nc : 0,
+        pvpsOcorr: pz ? pz.ocorr : 0,
+        pvpsPendPul: pz ? pz.pendPul : 0,
+        pvpsVencido: pz ? pz.vencido : 0,
+        pvpsTotal: pz ? pz.total : 0,
+        movEstoque: estByZone[z] || 0
+      };
+    }).sort((a, b) => (b.avariaRS - a.avariaRS) || (b.pvpsNc - a.pvpsNc));
+
+    document.getElementById('kAvRs').textContent = brlCompact(totAvRs);
+    document.getElementById('kPvNc').textContent = tNc + ' / ' + tOc;
+    document.getElementById('kEst').textContent = brlCompact(totEst);
+    document.getElementById('kUnCount').textContent = unassignedList.length;
+    document.getElementById('p3FooterTotal').textContent = brlCompact(totAvRs);
+
+    document.getElementById('kCovInfo').innerHTML =
+      '<strong>' + assignedSet.size + '</strong> zonas atribuídas • <strong>' + Object.keys(owners).length + '</strong> responsáveis';
+    document.getElementById('kPvDetail').innerHTML =
+      '<strong>' + tVenc + '</strong> vencidos • <strong>' + tPend + '</strong> pendentes PUL • <strong>' + totAvQtd.toLocaleString('pt-BR') + '</strong> un. avariadas';
+
+    const unPill = document.getElementById('kUnListPill');
+    if (unassignedList.length > 0) {
+      unPill.style.display = 'inline-block';
+      document.getElementById('kUnListTxt').textContent = unassignedList.join(', ');
+    } else {
+      unPill.style.display = 'none';
+    }
+
+    renderAllPanels();
+  }
+
+  function renderAllPanels() {
+    const hasData = avRows.length > 0 || estRows.length > 0 || pvRows.length > 0;
+    const p1 = document.getElementById('p1Body');
+    const p2 = document.getElementById('p2Body');
+    const p3 = document.getElementById('p3Body');
+    const p4 = document.getElementById('p4Body');
+    const fullB = document.getElementById('fullTableBody');
+
+    if (!hasData) {
+      p1.innerHTML = '<div class="empty-state"><strong>Aguardando planilhas</strong><span>Clique em "Carregar Arquivos" no topo.</span></div>';
+      p2.innerHTML = '<div class="empty-state"><strong>Sem dados carregados</strong><span>As zonas com maior avaria aparecerão aqui.</span></div>';
+      p3.innerHTML = '<div class="empty-state"><strong>Resumo consolidado</strong><span>Clique em um responsável para filtrar o detalhe ao lado.</span></div>';
+      p4.innerHTML = '<div class="empty-state"><strong>Detalhamento por endereço</strong><span>Exibe avarias, motivo principal, estoque e PVPS por zona.</span></div>';
+      fullB.innerHTML = '<div class="empty-state"><strong>Sem dados carregados</strong><span>Carregue os arquivos de Avarias, Estoque ou PVPS.</span></div>';
+      document.getElementById('p2Badge').textContent = '0 ZONAS';
+      document.getElementById('p3Title').textContent = 'TODOS OS RESPONSÁVEIS (' + ownerSummary.length + ')';
+      return;
+    }
+
+    /* PAINEL 1: Ranking Responsáveis */
+    const rankMode = document.getElementById('selRankMode').value;
+    const colLabel = rankMode === 'pvps' ? 'PVPS NC' : (rankMode === 'estoque' ? 'ESTOQUE' : 'AVARIA');
+    const getP1Metric = r => rankMode === 'pvps' ? r.pvpsNc : (rankMode === 'estoque' ? r.movEstoque : r.avariaRS);
+
+    const ranked = sortItems(ownerSummary, 'p1', (item, key) => {
+      if (key === 'metric') return getP1Metric(item);
+      return undefined;
+    });
+
+    let h1 = '<table><thead><tr>' +
+      '<th>#</th>' +
+      thHtml('p1', 'responsavel', 'RESPONSÁVEL', '') +
+      thHtml('p1', 'zonas', 'ZONAS', '') +
+      thHtml('p1', 'metric', colLabel, '') +
+      '</tr></thead><tbody>';
+
+    ranked.forEach((r, idx) => {
+      let valHtml = '';
+      if (rankMode === 'pvps') {
+        valHtml = r.pvpsNc > 0
+          ? '<span class="pill-pvps bad">' + r.pvpsNc + ' NC</span>'
+          : '<span class="val-zero">0 NC</span>';
+      } else if (rankMode === 'estoque') {
+        valHtml = '<span class="' + (r.movEstoque === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.movEstoque) + '</span>';
+      } else {
+        valHtml = '<span class="' + (r.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.avariaRS) + '</span>';
+      }
+
+      h1 += '<tr data-owner="' + r.responsavel + '" style="cursor:pointer;" class="' + (selectedOwner === r.responsavel ? 'selected-row' : '') + '">' +
+        '<td class="ctr"><span class="rank-box ' + (idx === 0 ? 'top1' : '') + '">' + (idx + 1) + 'º</span></td>' +
+        '<td class="ctr"><span class="id-royal">' + r.responsavel.toUpperCase() + '</span></td>' +
+        '<td class="ctr">' + r.zonas.map(z => '<span class="pill-zone">' + z + '</span>').join('') + '</td>' +
+        '<td class="ctr">' + valHtml + '</td>' +
+      '</tr>';
+    });
+    h1 += '</tbody></table>';
+    p1.innerHTML = h1;
+
+    /* PAINEL 2: Top 10 Zonas Críticas */
+    const sortedP2All = sortItems(zoneSummary, 'p2');
+    const topZones = sortedP2All.slice(0, 10);
+    document.getElementById('p2Badge').textContent = zoneSummary.length + ' ZONAS';
+
+    let h2 = '<table><thead><tr>' +
+      '<th>#</th>' +
+      thHtml('p2', 'zona', 'ZONA', '') +
+      thHtml('p2', 'responsavel', 'RESP.', '') +
+      thHtml('p2', 'pvpsNc', 'PVPS', '') +
+      thHtml('p2', 'avariaRS', 'AVARIA', '') +
+      '</tr></thead><tbody>';
+
+    topZones.forEach((z, idx) => {
+      const isUn = z.responsavel === 'FORA DA LISTA';
+      h2 += '<tr>' +
+        '<td class="ctr"><span class="rank-box ' + (idx === 0 ? 'top1' : '') + '">' + (idx + 1) + 'º</span></td>' +
+        '<td class="ctr" title="Top Motivo: ' + z.topMotivo + '">' +
+          '<div class="id-royal">' + z.zona + '</div>' +
+          '<div class="sub-motivo" style="margin:1px auto 0;">' + z.topMotivo + '</div>' +
+        '</td>' +
+        '<td class="ctr"><span class="pill-zone ' + (isUn ? 'unassigned' : '') + '">' + (isUn ? 'SEM RESP.' : z.responsavel.toUpperCase()) + '</span></td>' +
+        '<td class="ctr">' + (z.pvpsNc > 0 ? '<span class="pill-pvps bad">' + z.pvpsNc + '</span>' : '<span class="val-zero">0</span>') + '</td>' +
+        '<td class="ctr"><span class="' + (z.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(z.avariaRS) + '</span></td>' +
+      '</tr>';
+    });
+    h2 += '</tbody></table>';
+    p2.innerHTML = h2;
+
+    /* PAINEL 3: Todos os Responsáveis */
+    const qOw = (document.getElementById('qOwner').value || '').trim().toLowerCase();
+    const filteredOwners = sortItems(
+      ownerSummary.filter(r =>
+        r.responsavel.toLowerCase().indexOf(qOw) > -1 ||
+        r.zonas.join(' ').toLowerCase().indexOf(qOw) > -1
+      ),
+      'p3'
+    );
+    document.getElementById('p3Title').textContent = 'TODOS OS RESPONSÁVEIS (' + filteredOwners.length + ')';
+
+    let h3 = '<table><thead><tr>' +
+      thHtml('p3', 'responsavel', 'RESPONSÁVEL', '') +
+      thHtml('p3', 'zonas', 'ZONAS', '') +
+      thHtml('p3', 'pvpsNcOc', 'PVPS NC/OC', '') +
+      thHtml('p3', 'avariaRS', 'AVARIA (R$)', '') +
+      '</tr></thead><tbody>';
+
+    filteredOwners.forEach(r => {
+      const isSel = selectedOwner === r.responsavel;
+      h3 += '<tr data-owner="' + r.responsavel + '" style="cursor:pointer;" class="' + (isSel ? 'selected-row' : '') + '">' +
+        '<td class="ctr"><span class="id-royal">' + r.responsavel.toUpperCase() + '</span></td>' +
+        '<td class="ctr">' + r.zonas.map(z => '<span class="pill-zone">' + z + '</span>').join('') + '</td>' +
+        '<td class="ctr"><span class="pill-pvps ' + (r.pvpsNc > 0 ? 'bad' : (r.pvpsOcorr > 0 ? 'warn' : 'ok')) + '">' + r.pvpsNc + ' / ' + r.pvpsOcorr + '</span></td>' +
+        '<td class="ctr"><span class="' + (r.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.avariaRS) + '</span></td>' +
+      '</tr>';
+    });
+    h3 += '</tbody></table>';
+    p3.innerHTML = h3;
+
+    /* PAINEL 4: Detalhe por Zona */
+    const qZn = (document.getElementById('qZone').value || '').trim().toLowerCase();
+    let filteredZones = zoneSummary;
+    if (selectedOwner) {
+      filteredZones = filteredZones.filter(z => z.responsavel === selectedOwner);
+      document.getElementById('p4Title').textContent = 'DETALHE — ' + selectedOwner.toUpperCase() + ' (CLIQUE P/ LIMPAR)';
+    } else {
+      document.getElementById('p4Title').textContent = 'DETALHE POR ZONA (' + zoneSummary.length + ')';
+    }
+    if (qZn) {
+      filteredZones = filteredZones.filter(z =>
+        z.zona.toLowerCase().indexOf(qZn) > -1 ||
+        z.responsavel.toLowerCase().indexOf(qZn) > -1 ||
+        z.topMotivo.toLowerCase().indexOf(qZn) > -1
+      );
+    }
+    filteredZones = sortItems(filteredZones, 'p4');
+
+    let h4 = '<table><thead><tr>' +
+      thHtml('p4', 'zona', 'ZONA', '') +
+      thHtml('p4', 'responsavel', 'RESP.', '') +
+      thHtml('p4', 'topMotivo', 'TOP MOTIVO', '') +
+      thHtml('p4', 'pvpsNc', 'PVPS', '') +
+      thHtml('p4', 'avariaRS', 'AVARIA', '') +
+      '</tr></thead><tbody>';
+
+    filteredZones.forEach(z => {
+      const isUn = z.responsavel === 'FORA DA LISTA';
+      h4 += '<tr>' +
+        '<td class="ctr"><span class="id-royal">' + z.zona + '</span></td>' +
+        '<td class="ctr"><span class="pill-zone ' + (isUn ? 'unassigned' : '') + '">' + (isUn ? 'SEM RESP.' : z.responsavel.toUpperCase()) + '</span></td>' +
+        '<td class="ctr"><div class="motivo-cell" style="margin:0 auto;" title="' + z.topMotivo + '">' + z.topMotivo.toUpperCase() + '</div></td>' +
+        '<td class="ctr">' + (z.pvpsNc > 0 ? '<span class="pill-pvps bad">' + z.pvpsNc + '</span>' : '<span class="val-zero">0</span>') + '</td>' +
+        '<td class="ctr"><span class="' + (z.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(z.avariaRS) + '</span></td>' +
+      '</tr>';
+    });
+    h4 += '</tbody></table>';
+    p4.innerHTML = h4;
+
+    /* MODO TABELA COMPLETA */
+    const qFull = (document.getElementById('qFull').value || '').trim().toLowerCase();
+    const fullRows = sortItems(
+      ownerSummary.filter(r =>
+        r.responsavel.toLowerCase().indexOf(qFull) > -1 ||
+        r.zonas.join(' ').toLowerCase().indexOf(qFull) > -1 ||
+        r.topMotivo.toLowerCase().indexOf(qFull) > -1
+      ),
+      'full'
+    );
+
+    let hf = '<table><thead><tr>' +
+      thHtml('full', 'responsavel', 'RESPONSÁVEL', '') +
+      thHtml('full', 'zonas', 'ZONAS', '') +
+      thHtml('full', 'avariaRS', 'AVARIA (R$)', '') +
+      thHtml('full', 'avariaQtd', 'QTD', '') +
+      thHtml('full', 'topMotivo', 'TOP MOTIVO', '') +
+      thHtml('full', 'topSituacao', 'TOP SITUAÇÃO', '') +
+      thHtml('full', 'pvpsNc', 'PVPS NÃO CONF.', '') +
+      thHtml('full', 'pvpsOcorr', 'PVPS OCORR.', '') +
+      thHtml('full', 'pvpsPendPul', 'PEND. PUL', '') +
+      thHtml('full', 'pvpsVencido', 'VENCIDOS', '') +
+      thHtml('full', 'vazioObst', 'VAZIO / OBST.', '') +
+      thHtml('full', 'movEstoque', 'MOV. ESTOQUE', '') +
+      '</tr></thead><tbody>';
+
+    fullRows.forEach(r => {
+      hf += '<tr>' +
+        '<td class="ctr"><span class="id-royal">' + r.responsavel.toUpperCase() + '</span></td>' +
+        '<td class="ctr">' + r.zonas.map(z => '<span class="pill-zone">' + z + '</span>').join('') + '</td>' +
+        '<td class="ctr"><span class="' + (r.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.avariaRS) + '</span></td>' +
+        '<td class="ctr"><strong>' + r.avariaQtd + '</strong></td>' +
+        '<td class="ctr">' + r.topMotivo + '</td>' +
+        '<td class="ctr">' + r.topSituacao + '</td>' +
+        '<td class="ctr"><span class="pill-pvps ' + (r.pvpsNc > 0 ? 'bad' : 'ok') + '">' + r.pvpsNc + '</span></td>' +
+        '<td class="ctr"><span class="pill-pvps ' + (r.pvpsOcorr > 0 ? 'warn' : 'ok') + '">' + r.pvpsOcorr + '</span></td>' +
+        '<td class="ctr">' + r.pvpsPendPul + '</td>' +
+        '<td class="ctr" style="font-weight:800;color:' + (r.pvpsVencido > 0 ? 'var(--red)' : 'inherit') + ';">' + r.pvpsVencido + '</td>' +
+        '<td class="ctr">' + r.pvpsVazio + ' / ' + r.pvpsObst + '</td>' +
+        '<td class="ctr"><span class="' + (r.movEstoque === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.movEstoque) + '</span></td>' +
+      '</tr>';
+    });
+    hf += '</tbody></table>';
+    fullB.innerHTML = hf;
+
+    document.querySelectorAll('th[data-sort-table]').forEach(th => {
+      th.addEventListener('click', e => {
+        e.stopPropagation();
+        toggleSort(th.getAttribute('data-sort-table'), th.getAttribute('data-sort-key'));
+      });
+    });
+
+    document.querySelectorAll('tr[data-owner]').forEach(tr => {
+      tr.addEventListener('click', () => {
+        const ow = tr.getAttribute('data-owner');
+        selectedOwner = (selectedOwner === ow) ? null : ow;
+        renderAllPanels();
+      });
+    });
+  }
+
+  function exportCsv() {
+    if (!ownerSummary.length || (!avRows.length && !estRows.length && !pvRows.length)) {
+      notify('Carregue pelo menos uma planilha antes de exportar o CSV.');
+      return;
+    }
+    const hdr = ['Responsavel','Zonas','Avaria_RS','Avaria_Qtd','Top_Motivo','Top_Situacao','PVPS_NaoConf','PVPS_Ocorr','PVPS_PendPul','PVPS_Vencido','PVPS_Vazio','PVPS_Obst','Mov_Estoque'];
+    const lines = ownerSummary.map(r => [
+      '"' + r.responsavel + '"',
+      '"' + r.zonas.join('/') + '"',
+      r.avariaRS.toFixed(2).replace('.', ','),
+      r.avariaQtd,
+      '"' + r.topMotivo + '"',
+      '"' + r.topSituacao + '"',
+      r.pvpsNc, r.pvpsOcorr, r.pvpsPendPul, r.pvpsVencido, r.pvpsVazio, r.pvpsObst,
+      r.movEstoque.toFixed(2).replace('.', ',')
+    ].join(';'));
+    const csvContent = '\uFEFF' + hdr.join(';') + '\n' + lines.join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'monitoramento_zonas_cd04.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function clearAll() {
+    avRows = []; estRows = []; pvRows = []; selectedOwner = null;
+    document.getElementById('inFiles').value = '';
+    ['slotAv','slotEst','slotPv'].forEach(id => document.getElementById(id).classList.remove('loaded'));
+    document.getElementById('stAv').textContent = 'AGUARDANDO';
+    document.getElementById('stEst').textContent = 'AGUARDANDO';
+    document.getElementById('stPv').textContent = 'AGUARDANDO';
+    document.getElementById('fileSummarySub').textContent = 'Selecione ou arraste as planilhas de Avarias, Estoque e PVPS (.xlsx, .xls ou .csv)';
+    notify('');
+    recalc();
+  }
+
+  function addOwRow(name, zstr) {
+    const list = document.getElementById('owList');
+    const row = document.createElement('div');
+    row.className = 'ow-row';
+    const i1 = document.createElement('input');
+    i1.type = 'text'; i1.placeholder = 'Nome'; i1.value = name || '';
+    const i2 = document.createElement('input');
+    i2.type = 'text'; i2.placeholder = 'Zonas (ex: NB2, NB3)'; i2.value = zstr || '';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-outline-red'; b.style.padding = '7px 11px'; b.textContent = '✕';
+    b.addEventListener('click', () => row.remove());
+    row.appendChild(i1); row.appendChild(i2); row.appendChild(b);
+    list.appendChild(row);
+  }
+
+  function openModal() {
+    const list = document.getElementById('owList');
+    list.innerHTML = '';
+    Object.entries(owners).forEach(([k, v]) => addOwRow(k, v.join(', ')));
+    document.getElementById('modalBg').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalBg').classList.remove('open');
+  }
+
+  function saveModal() {
+    const rows = document.querySelectorAll('#owList .ow-row');
+    const next = {};
+    rows.forEach(r => {
+      const ins = r.querySelectorAll('input');
+      const name = str(ins[0].value);
+      const zs = str(ins[1].value).split(',').map(x => str(x).toUpperCase()).filter(Boolean);
+      if (name) next[name] = zs;
+    });
+    owners = next;
+    selectedOwner = null;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(owners)); } catch (e) {}
+    closeModal();
+    recalc();
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  document.addEventListener('fullscreenchange', () => {
+    const btn = document.getElementById('btnFullscreen');
+    if (btn) btn.textContent = document.fullscreenElement ? 'Sair Tela Cheia' : 'Tela Cheia';
+  });
+
+  document.getElementById('inFiles').addEventListener('change', e => {
+    handleFiles(e.target.files);
+    e.target.value = '';
+  });
+
+  const dropZone = document.getElementById('dropZone');
+  const topBar = document.getElementById('topBar');
+  ['dragenter','dragover'].forEach(ev => dropZone.addEventListener(ev, e => {
+    e.preventDefault();
+    topBar.classList.add('drag-over');
+  }));
+  ['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => {
+    e.preventDefault();
+    topBar.classList.remove('drag-over');
+  }));
+  dropZone.addEventListener('drop', e => {
+    if (e.dataTransfer && e.dataTransfer.files) handleFiles(e.dataTransfer.files);
+  });
+
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const v = btn.getAttribute('data-view');
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.getElementById('panels4').classList.toggle('hidden', v !== 'panels');
+      document.getElementById('fullTableCard').classList.toggle('active', v === 'full');
+    });
+  });
+
+  document.getElementById('p4Title').addEventListener('click', () => {
+    if (selectedOwner) {
+      selectedOwner = null;
+      renderAllPanels();
+    }
+  });
+
+  document.getElementById('selRankMode').addEventListener('change', () => {
+    sortState.p1 = { key: 'metric', dir: 'desc' };
+    renderAllPanels();
+  });
+  document.getElementById('cutMonth').addEventListener('change', recalc);
+  document.getElementById('qOwner').addEventListener('input', renderAllPanels);
+  document.getElementById('qZone').addEventListener('input', renderAllPanels);
+  document.getElementById('qFull').addEventListener('input', renderAllPanels);
+  document.getElementById('btnCsv').addEventListener('click', exportCsv);
+  document.getElementById('btnClear').addEventListener('click', clearAll);
+  document.getElementById('btnOwners').addEventListener('click', openModal);
+  document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+  document.getElementById('btnAddOw').addEventListener('click', () => addOwRow('', ''));
+  document.getElementById('btnResetOw').addEventListener('click', () => {
+    owners = JSON.parse(JSON.stringify(DEFAULT_OWNERS));
+    selectedOwner = null;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    openModal();
+    recalc();
+  });
+  document.getElementById('btnCancelOw').addEventListener('click', closeModal);
+  document.getElementById('btnSaveOw').addEventListener('click', saveModal);
+
+  recalc();
+})();
+</script>
+</body>
+</html>
