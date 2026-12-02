@@ -245,27 +245,6 @@ html, body {
   font-weight: 600;
 }
 .pill-info strong { color: var(--navy); }
-.cut-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: #ffffff;
-  border: 1px solid var(--border);
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: clamp(10.5px, 0.72vw, 11.5px);
-  font-weight: 700;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-.cut-control input[type="month"] {
-  border: none;
-  background: transparent;
-  color: var(--navy);
-  font-weight: 800;
-  font-size: clamp(11px, 0.76vw, 12px);
-  outline: none;
-}
 .view-switch {
   display: inline-flex;
   background: #dfe6ef;
@@ -1222,16 +1201,12 @@ td.left { text-align: left; }
   <div class="subbar">
     <div class="subbar-left">
       <span class="pill-info" id="kCovInfo"><strong>31</strong> zonas atribuídas • <strong>10</strong> responsáveis</span>
-      <span class="pill-info" id="kPvDetail"><strong>0</strong> vencidos • <strong>0</strong> pendentes PUL • <strong>0</strong> un. avariadas</span>
+      <span class="pill-info" id="kPvDetail"><strong>0</strong> pendentes PUL • <strong>0</strong> un. avariadas</span>
       <span class="pill-info" id="kAlocDetail"><strong>0</strong> alocações • <strong>0</strong> vazios aloc.</span>
       <span class="pill-info" id="kUnListPill" style="display:none;">Zonas fora da lista: <strong id="kUnListTxt"></strong></span>
     </div>
     <div class="subbar-right">
       <span class="pill-info" id="autoSaveBadge" style="display:none; color:var(--green-txt); border-color:var(--green-border); background:var(--green-bg);"></span>
-      <label class="cut-control">
-        Corte Validade:
-        <input type="month" id="cutMonth" value="2026-11">
-      </label>
       <div class="view-switch">
         <button type="button" class="view-btn active" data-view="panels">Painel 4 Colunas</button>
         <button type="button" class="view-btn" data-view="full">Tabela Completa</button>
@@ -1499,7 +1474,6 @@ td.left { text-align: left; }
 
       const payload = {
         savedAt: nowStr,
-        cutMonth: document.getElementById('cutMonth').value || '2026-11',
         avRows,
         estRows,
         pvRows,
@@ -1535,9 +1509,6 @@ td.left { text-align: left; }
         estRows = Array.isArray(saved.estRows) ? saved.estRows : [];
         pvRows = Array.isArray(saved.pvRows) ? saved.pvRows : [];
         alocRows = Array.isArray(saved.alocRows) ? saved.alocRows : [];
-        if (saved.cutMonth) {
-          document.getElementById('cutMonth').value = saved.cutMonth;
-        }
         updateTopStatusFromData(saved.savedAt || 'Restaurado');
         recalc();
       }
@@ -2018,12 +1989,6 @@ td.left { text-align: left; }
     return p ? p.formatted : (str(val) || '-');
   }
 
-  function isExp(val, cy, cm) {
-    const p = parseDateParts(val);
-    if (!p) return false;
-    return (p.y < cy) || (p.y === cy && p.m <= cm);
-  }
-
   function pickTopMap(mapObj) {
     if (!mapObj) return '-';
     let bestKey = '-';
@@ -2038,10 +2003,6 @@ td.left { text-align: left; }
   }
 
   function recalc() {
-    const cut = (document.getElementById('cutMonth').value || '2026-11').split('-');
-    const cy = parseInt(cut[0], 10) || 2026;
-    const cm = parseInt(cut[1], 10) || 11;
-
     const zToOwner = {};
     Object.entries(owners).forEach(([person, list]) => {
       list.forEach(z => { zToOwner[z] = person; });
@@ -2087,12 +2048,11 @@ td.left { text-align: left; }
     let tNc = 0;
     let tOc = 0;
     let tPend = 0;
-    let tVenc = 0;
 
     function touchPvZone(z) {
       let pz = pvByZone[z];
       if (!pz) {
-        pz = { nc: 0, ocorr: 0, pendPul: 0, vencido: 0, vazio: 0, obst: 0, total: 0 };
+        pz = { nc: 0, ocorr: 0, pendPul: 0, vazio: 0, obst: 0, total: 0 };
         pvByZone[z] = pz;
       }
       return pz;
@@ -2103,14 +2063,12 @@ td.left { text-align: left; }
       const isNc = r.sitAud === 'nao_conforme';
       const isOc = r.sitAud === 'ocorrencia';
       const isPend = r.sitAud === 'pendente_pul';
-      const exp = isExp(r.valSep, cy, cm) || isExp(r.valPul, cy, cm);
       const isVazio = r.endSitSep === 'Vazio' || r.endSitPul === 'Vazio';
       const isObst = r.endSitPul === 'Obstruído';
 
       if (isNc) tNc++;
       if (isOc) tOc++;
       if (isPend) tPend++;
-      if (exp) tVenc++;
 
       const z1 = r.zonaSep;
       const z2 = (r.zonaPul && r.zonaPul !== z1) ? r.zonaPul : '';
@@ -2122,7 +2080,6 @@ td.left { text-align: left; }
         if (isNc) pz1.nc++;
         if (isOc) pz1.ocorr++;
         if (isPend) pz1.pendPul++;
-        if (exp) pz1.vencido++;
         if (isVazio) pz1.vazio++;
         if (isObst) pz1.obst++;
       }
@@ -2133,7 +2090,6 @@ td.left { text-align: left; }
         if (isNc) pz2.nc++;
         if (isOc) pz2.ocorr++;
         if (isPend) pz2.pendPul++;
-        if (exp) pz2.vencido++;
         if (isVazio) pz2.vazio++;
         if (isObst) pz2.obst++;
       }
@@ -2143,7 +2099,6 @@ td.left { text-align: left; }
     let aNc = 0;
     let aOc = 0;
     let aVazio = 0;
-    let aVenc = 0;
 
     for (let i = 0; i < alocRows.length; i++) {
       const r = alocRows[i];
@@ -2152,23 +2107,20 @@ td.left { text-align: left; }
       const isNc = r.sitAud === 'nao_conforme';
       const isOc = r.sitAud === 'ocorrencia';
       const isVazio = r.endSit.toLowerCase() === 'vazio';
-      const exp = isExp(r.valConf, cy, cm) || isExp(r.valSist, cy, cm);
 
       if (isNc) aNc++;
       if (isOc) aOc++;
       if (isVazio) aVazio++;
-      if (exp) aVenc++;
 
       let az = alocByZone[r.zona];
       if (!az) {
-        az = { nc: 0, ocorr: 0, vazio: 0, vencido: 0, total: 0 };
+        az = { nc: 0, ocorr: 0, vazio: 0, total: 0 };
         alocByZone[r.zona] = az;
       }
       az.total++;
       if (isNc) az.nc++;
       if (isOc) az.ocorr++;
       if (isVazio) az.vazio++;
-      if (exp) az.vencido++;
     }
 
     const allZones = Array.from(allZSet).sort(cmpNatural);
@@ -2182,7 +2134,6 @@ td.left { text-align: left; }
       let pvpsNc = 0;
       let pvpsOcorr = 0;
       let pvpsPendPul = 0;
-      let pvpsVencido = 0;
       let pvpsVazio = 0;
       let pvpsObst = 0;
       let alocNc = 0;
@@ -2211,7 +2162,6 @@ td.left { text-align: left; }
           pvpsNc += pz.nc;
           pvpsOcorr += pz.ocorr;
           pvpsPendPul += pz.pendPul;
-          pvpsVencido += pz.vencido;
           pvpsVazio += pz.vazio;
           pvpsObst += pz.obst;
         }
@@ -2234,7 +2184,6 @@ td.left { text-align: left; }
         pvpsNc,
         pvpsOcorr,
         pvpsPendPul,
-        pvpsVencido,
         pvpsVazio,
         pvpsObst,
         alocNc,
@@ -2248,7 +2197,7 @@ td.left { text-align: left; }
 
     if (unassignedList.length > 0) {
       let avRs = 0, avQtd = 0, estMov = 0;
-      let pvpsNc = 0, pvpsOcorr = 0, pvpsPendPul = 0, pvpsVencido = 0, pvpsVazio = 0, pvpsObst = 0;
+      let pvpsNc = 0, pvpsOcorr = 0, pvpsPendPul = 0, pvpsVazio = 0, pvpsObst = 0;
       let alocNc = 0, alocOcorr = 0, alocVazio = 0, alocTotal = 0;
       const combMotivos = {}, combSituacoes = {};
 
@@ -2265,7 +2214,7 @@ td.left { text-align: left; }
         const pz = pvByZone[z];
         if (pz) {
           pvpsNc += pz.nc; pvpsOcorr += pz.ocorr; pvpsPendPul += pz.pendPul;
-          pvpsVencido += pz.vencido; pvpsVazio += pz.vazio; pvpsObst += pz.obst;
+          pvpsVazio += pz.vazio; pvpsObst += pz.obst;
         }
         const al = alocByZone[z];
         if (al) {
@@ -2281,7 +2230,7 @@ td.left { text-align: left; }
         avariaQtd: Math.round(avQtd),
         topMotivo: pickTopMap(combMotivos),
         topSituacao: pickTopMap(combSituacoes),
-        pvpsNc, pvpsOcorr, pvpsPendPul, pvpsVencido, pvpsVazio, pvpsObst,
+        pvpsNc, pvpsOcorr, pvpsPendPul, pvpsVazio, pvpsObst,
         alocNc, alocOcorr, alocVazio, alocTotal,
         movEstoque: estMov,
         avPctEst: estMov > 0 ? (avRs / estMov) * 100 : 0
@@ -2297,7 +2246,6 @@ td.left { text-align: left; }
       const avRs = az ? az.valor : 0;
       const pNc = pz ? pz.nc : 0;
       const pOc = pz ? pz.ocorr : 0;
-      const pVenc = pz ? pz.vencido : 0;
       const aNc = al ? al.nc : 0;
       const aOc = al ? al.ocorr : 0;
       const aVaz = al ? al.vazio : 0;
@@ -2314,7 +2262,6 @@ td.left { text-align: left; }
         pvpsNc: pNc,
         pvpsOcorr: pOc,
         pvpsPendPul: pz ? pz.pendPul : 0,
-        pvpsVencido: pVenc,
         pvpsTotal: pz ? pz.total : 0,
         alocNc: aNc,
         alocOcorr: aOc,
@@ -2337,7 +2284,7 @@ td.left { text-align: left; }
     document.getElementById('kCovInfo').innerHTML =
       '<strong>' + assignedSet.size + '</strong> zonas atribuídas • <strong>' + Object.keys(owners).length + '</strong> responsáveis';
     document.getElementById('kPvDetail').innerHTML =
-      '<strong>' + tVenc + '</strong> vencidos • <strong>' + tPend + '</strong> pendentes PUL • <strong>' + totAvQtd.toLocaleString('pt-BR') + '</strong> un. avariadas';
+      '<strong>' + tPend + '</strong> pendentes PUL • <strong>' + totAvQtd.toLocaleString('pt-BR') + '</strong> un. avariadas';
 
     const unPill = document.getElementById('kUnListPill');
     if (unassignedList.length > 0) {
@@ -2548,7 +2495,6 @@ td.left { text-align: left; }
       thHtml('full', 'topMotivo', 'MOTIVO PRINCIPAL', '') +
       thHtml('full', 'pvpsNcOc', 'PVPS NC/OC', '') +
       thHtml('full', 'pvpsPendPul', 'PEND. PUL', '') +
-      thHtml('full', 'pvpsVencido', 'VENCIDOS', '') +
       thHtml('full', 'vazioObst', 'VAZ/OBST', '') +
       thHtml('full', 'alocNcOc', 'ALOC NC/OC', '') +
       thHtml('full', 'movEstoque', 'MOV. ESTOQUE', '') +
@@ -2565,7 +2511,6 @@ td.left { text-align: left; }
         '<td class="ctr"><div class="motivo-cell" title="' + escHtml(r.topMotivo) + '">' + escHtml(r.topMotivo) + '</div></td>' +
         '<td class="ctr"><span class="pill-pvps ' + (r.pvpsNc > 0 ? 'bad' : (r.pvpsOcorr > 0 ? 'warn' : 'ok')) + '">' + r.pvpsNc + ' / ' + r.pvpsOcorr + '</span></td>' +
         '<td class="ctr"><span class="val-strong">' + r.pvpsPendPul + '</span></td>' +
-        '<td class="ctr"><span class="pill-pvps ' + (r.pvpsVencido > 0 ? 'bad' : 'ok') + '">' + r.pvpsVencido + '</span></td>' +
         '<td class="ctr"><span class="val-strong">' + r.pvpsVazio + ' / ' + r.pvpsObst + '</span></td>' +
         '<td class="ctr"><span class="pill-pvps ' + (r.alocNc > 0 ? 'bad' : (r.alocOcorr > 0 ? 'warn' : 'ok')) + '">' + r.alocNc + ' / ' + r.alocOcorr + '</span></td>' +
         '<td class="ctr"><span class="' + (r.movEstoque === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.movEstoque) + '</span></td>' +
@@ -2583,10 +2528,6 @@ td.left { text-align: left; }
     activeDossierOwner = ownerName;
 
     const zSet = new Set(owObj.zonas);
-    const cut = (document.getElementById('cutMonth').value || '2026-11').split('-');
-    const cy = parseInt(cut[0], 10) || 2026;
-    const cm = parseInt(cut[1], 10) || 11;
-
     const owAv = avRows.filter(r => zSet.has(r.zona));
     const owPv = pvRows.filter(r => zSet.has(r.zonaSep) || (r.zonaPul && zSet.has(r.zonaPul)));
     const owAloc = alocRows.filter(r => zSet.has(r.zona));
@@ -2601,8 +2542,6 @@ td.left { text-align: left; }
       return r.sitAud === 'nao_conforme' ||
         r.sitAud === 'ocorrencia' ||
         r.sitAud === 'pendente_pul' ||
-        isExp(r.valSep, cy, cm) ||
-        isExp(r.valPul, cy, cm) ||
         r.endSitSep === 'Vazio' ||
         r.endSitPul === 'Vazio' ||
         r.endSitPul === 'Obstruído';
@@ -2612,19 +2551,17 @@ td.left { text-align: left; }
       if (!onlyCrit) return true;
       return r.sitAud === 'nao_conforme' ||
         r.sitAud === 'ocorrencia' ||
-        r.endSit.toLowerCase() === 'vazio' ||
-        isExp(r.valConf, cy, cm) ||
-        isExp(r.valSist, cy, cm);
+        r.endSit.toLowerCase() === 'vazio';
     });
 
     document.getElementById('dosTitle').textContent = 'FOLHA DE AÇÃO — ' + ownerName.toUpperCase();
     document.getElementById('dosSub').textContent =
-      'Zonas: ' + owObj.zonas.join(', ') + ' • Corte Validade: ' + String(cm).padStart(2, '0') + '/' + cy + ' • CD04 Bahia';
+      'Zonas: ' + owObj.zonas.join(', ') + ' • CD04 Bahia';
 
     let bodyHtml = '';
     bodyHtml += '<div class="dossier-kpis">' +
       '<div class="d-kpi danger"><div class="d-kpi-lbl">Avarias da Equipe</div><div class="d-kpi-val">' + brlCompact(owObj.avariaRS) + '</div><div class="d-kpi-sub">' + owObj.avariaQtd.toLocaleString('pt-BR') + ' un. • Motivo: ' + escHtml(owObj.topMotivo) + '</div></div>' +
-      '<div class="d-kpi warn"><div class="d-kpi-lbl">PVPS NC / Ocorr.</div><div class="d-kpi-val">' + owObj.pvpsNc + ' / ' + owObj.pvpsOcorr + '</div><div class="d-kpi-sub">' + owObj.pvpsVencido + ' vencidos • ' + owObj.pvpsPendPul + ' pend. PUL</div></div>' +
+      '<div class="d-kpi warn"><div class="d-kpi-lbl">PVPS NC / Ocorr.</div><div class="d-kpi-val">' + owObj.pvpsNc + ' / ' + owObj.pvpsOcorr + '</div><div class="d-kpi-sub">' + owObj.pvpsPendPul + ' pend. PUL</div></div>' +
       '<div class="d-kpi warn"><div class="d-kpi-lbl">Alocação NC / Ocorr.</div><div class="d-kpi-val">' + owObj.alocNc + ' / ' + owObj.alocOcorr + '</div><div class="d-kpi-sub">' + owObj.alocVazio + ' vazios • ' + owObj.alocTotal + ' aud.</div></div>' +
       '<div class="d-kpi info"><div class="d-kpi-lbl">Mov. Estoque / % Av</div><div class="d-kpi-val">' + brlCompact(owObj.movEstoque) + '</div><div class="d-kpi-sub">' + owObj.avPctEst.toFixed(1).replace('.', ',') + '% sobre estoque</div></div>' +
     '</div>';
@@ -2982,10 +2919,6 @@ td.left { text-align: left; }
   document.getElementById('qOwner').addEventListener('input', renderAllPanels);
   document.getElementById('qZone').addEventListener('input', renderAllPanels);
   document.getElementById('qFull').addEventListener('input', renderAllPanels);
-  document.getElementById('cutMonth').addEventListener('change', () => {
-    recalc();
-    autoSaveToBrowser();
-  });
 
   recalc();
   autoRestoreFromBrowser();
