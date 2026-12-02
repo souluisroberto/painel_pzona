@@ -27,7 +27,7 @@
   --red-bg: #fef2f2;
   --red-border: #fca5a5;
 }
-* { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html, body {
   height: 100dvh;
@@ -51,7 +51,6 @@ html, body {
   overflow: hidden;
 }
 
-/* Top Bar */
 .topbar {
   flex-shrink: 0;
   background: var(--card);
@@ -101,7 +100,6 @@ html, body {
   font-weight: 500;
 }
 
-/* Caixa com borda vermelha */
 .file-box {
   border: 1.5px solid #ef4444;
   border-radius: 8px;
@@ -138,7 +136,6 @@ html, body {
   background: var(--border-light);
 }
 
-/* Chips de KPI no topo */
 .kpi-strip {
   display: flex;
   align-items: center;
@@ -177,7 +174,6 @@ html, body {
 .kpi-chip.danger .kpi-chip-val { color: var(--red); }
 .kpi-chip.warn .kpi-chip-val { color: var(--amber-txt); }
 
-/* Ações do Topo */
 .top-actions {
   display: flex;
   align-items: center;
@@ -224,7 +220,6 @@ html, body {
 }
 .btn-outline-red:hover { background: var(--red-bg); }
 
-/* Barra auxiliar compacta */
 .subbar {
   flex-shrink: 0;
   display: flex;
@@ -306,7 +301,6 @@ html, body {
   display: none;
 }
 
-/* Grid de 4 Painéis — Proporção calibrada para zero corte lateral em qualquer monitor */
 .panels-4 {
   flex: 1 1 auto;
   min-height: 0;
@@ -387,17 +381,6 @@ html, body {
 .filter-clear-btn:hover {
   background: var(--red);
 }
-.crit-badge {
-  display: inline-block;
-  padding: 1.5px 5px;
-  border-radius: 5px;
-  font-size: clamp(9.5px, 0.66vw, 11px);
-  font-weight: 800;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-}
-.crit-badge.high { background: var(--red-bg); border: 1px solid var(--red-border); color: var(--red); }
-.crit-badge.mid { background: var(--amber-bg); border: 1px solid var(--amber-border); color: var(--amber-txt); }
-.crit-badge.low { background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--muted); }
 .panel-search, .panel-select {
   width: 100%;
   background: #ffffff;
@@ -414,7 +397,6 @@ html, body {
   color: var(--navy);
 }
 
-/* Área de rolagem interna exclusiva de cada painel */
 .panel-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -434,7 +416,6 @@ html, body {
   background: #94a3b8;
 }
 
-/* Tabelas compactas e auto-ajustáveis */
 table {
   width: 100%;
   border-collapse: collapse;
@@ -489,7 +470,6 @@ td.ctr { text-align: center; }
 td.num { text-align: right; }
 td.left { text-align: left; }
 
-/* Rank Badges */
 .rank-box {
   display: inline-flex;
   align-items: center;
@@ -508,7 +488,6 @@ td.left { text-align: left; }
   color: #ffffff;
 }
 
-/* Identificadores em azul royal limpo */
 .id-royal {
   color: var(--royal);
   font-weight: 700;
@@ -517,7 +496,6 @@ td.left { text-align: left; }
   white-space: nowrap;
 }
 
-/* Pills verdes com borda fina */
 .pill-zone {
   display: inline-block;
   background: var(--green-bg);
@@ -539,7 +517,6 @@ td.left { text-align: left; }
   padding: 1.5px 4px;
 }
 
-/* Pills limpos de PVPS */
 .pill-pvps {
   display: inline-block;
   padding: 1.5px clamp(4px, 0.42vw, 7px);
@@ -565,7 +542,6 @@ td.left { text-align: left; }
   color: var(--muted);
 }
 
-/* Valores numéricos e monetários limpos */
 .val-strong {
   font-weight: 800;
   font-size: clamp(11px, 0.78vw, 13.5px);
@@ -600,7 +576,6 @@ td.left { text-align: left; }
   font-size: clamp(10px, 0.7vw, 12.5px);
 }
 
-/* Rodapé Vermelho Consolidado */
 .panel-green-footer {
   flex-shrink: 0;
   background: var(--red);
@@ -623,7 +598,6 @@ td.left { text-align: left; }
   font-weight: 900;
 }
 
-/* Modo Tabela Completa Expandida */
 .full-table-card {
   flex: 1 1 auto;
   min-height: 0;
@@ -667,7 +641,6 @@ td.left { text-align: left; }
   line-height: 1.15;
 }
 
-/* Botão Dossiê / Folha de Ação na tabela */
 .btn-folha {
   border: 1px solid #93c5fd;
   background: #eff6ff;
@@ -687,7 +660,6 @@ td.left { text-align: left; }
   color: #ffffff;
 }
 
-/* Modal Dossiê de Ação Individual */
 .dossier-modal {
   background: #ffffff;
   border: 1px solid var(--border);
@@ -912,7 +884,6 @@ td.left { text-align: left; }
   color: var(--amber-txt);
 }
 
-/* Regras exclusivas para Impressão limpa da Folha de Ação */
 @media print {
   @page {
     size: A4 portrait;
@@ -1095,7 +1066,6 @@ td.left { text-align: left; }
   }
 }
 
-/* Modal Equipe / Zonas */
 .modal-bg {
   position: fixed;
   inset: 0;
@@ -1146,7 +1116,6 @@ td.left { text-align: left; }
   font-weight: 600;
 }
 
-/* Apenas em telas muito estreitas (<= 900px) libera rolagem vertical */
 @media (max-width: 900px) {
   html, body {
     height: auto;
@@ -1172,7 +1141,6 @@ td.left { text-align: left; }
 <div class="wrap" id="dropZone">
   <div class="msg-banner" id="msgBox"></div>
 
-  <!-- Cabeçalho Principal -->
   <header class="topbar" id="topBar">
     <div class="brand">
       <div class="brand-icon" aria-hidden="true">
@@ -1189,7 +1157,6 @@ td.left { text-align: left; }
       </div>
     </div>
 
-    <!-- Caixa com borda vermelha -->
     <div class="file-box">
       <div class="file-slot" id="slotAv">
         <span class="file-slot-lbl">AVARIAS</span>
@@ -1212,7 +1179,6 @@ td.left { text-align: left; }
       </div>
     </div>
 
-    <!-- Chips de KPI -->
     <div class="kpi-strip">
       <div class="kpi-chip danger">
         <span class="kpi-chip-lbl">AVARIAS</span>
@@ -1236,7 +1202,6 @@ td.left { text-align: left; }
       </div>
     </div>
 
-    <!-- Botões de Ação -->
     <div class="top-actions">
       <label for="inFiles" class="btn btn-navy">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1254,7 +1219,6 @@ td.left { text-align: left; }
     </div>
   </header>
 
-  <!-- Sub-barra de controle -->
   <div class="subbar">
     <div class="subbar-left">
       <span class="pill-info" id="kCovInfo"><strong>31</strong> zonas atribuídas • <strong>10</strong> responsáveis</span>
@@ -1276,9 +1240,7 @@ td.left { text-align: left; }
     </div>
   </div>
 
-  <!-- Layout de 4 Painéis Lado a Lado -->
   <main class="panels-4" id="panels4">
-    <!-- PAINEL 1: Ranking por Responsável -->
     <section class="panel">
       <div class="panel-head">
         <select class="panel-select" id="selRankMode">
@@ -1297,10 +1259,9 @@ td.left { text-align: left; }
       </div>
     </section>
 
-    <!-- PAINEL 2: Top 10 Zonas Críticas -->
     <section class="panel">
       <div class="panel-head">
-        <div class="panel-title">TOP 10 ZONAS CRÍTICAS</div>
+        <div class="panel-title">TOP 10 ZONAS</div>
         <div class="panel-badge-white" id="p2Badge">0 ZONAS</div>
       </div>
       <div class="panel-body" id="p2Body">
@@ -1311,7 +1272,6 @@ td.left { text-align: left; }
       </div>
     </section>
 
-    <!-- PAINEL 3: Todos os Responsáveis + Rodapé Verde Consolidado -->
     <section class="panel">
       <div class="panel-head">
         <div class="panel-title" id="p3Title">TODOS OS RESPONSÁVEIS (10)</div>
@@ -1329,7 +1289,6 @@ td.left { text-align: left; }
       </div>
     </section>
 
-    <!-- PAINEL 4: Detalhe por Zona -->
     <section class="panel">
       <div class="panel-head">
         <div class="panel-title" id="p4Title">DETALHE POR ZONA</div>
@@ -1345,7 +1304,6 @@ td.left { text-align: left; }
     </section>
   </main>
 
-  <!-- Modo Tabela Completa (todas as colunas juntas) -->
   <section class="full-table-card" id="fullTableCard">
     <div class="panel-head" id="fullTableHead" style="flex-direction:row; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
       <div class="panel-title" style="text-align:left;">CONSOLIDADO COMPLETO POR RESPONSÁVEL (TODAS AS MÉTRICAS)</div>
@@ -1369,7 +1327,6 @@ td.left { text-align: left; }
   </footer>
 </div>
 
-<!-- Modal Folha de Ação Individual por Responsável -->
 <div class="modal-bg" id="dossierModalBg">
   <div class="dossier-modal">
     <div class="dossier-head">
@@ -1393,7 +1350,6 @@ td.left { text-align: left; }
   </div>
 </div>
 
-<!-- Modal Configurar Equipe / Zonas -->
 <div class="modal-bg" id="modalBg">
   <div class="modal">
     <div class="modal-head">CONFIGURAR RESPONSÁVEIS E ZONAS — CD04 BAHIA</div>
@@ -1444,8 +1400,16 @@ td.left { text-align: left; }
   let ownerSummary = [];
   let zoneSummary = [];
   let selectedOwner = null;
+  let activeDossierOwner = null;
 
-  /* Persistência automática no navegador via IndexedDB */
+  function escHtml(v) {
+    return String(v === null || v === undefined ? '' : v)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function openPanelDB() {
     return new Promise((resolve, reject) => {
       if (!window.indexedDB) {
@@ -1636,6 +1600,11 @@ td.left { text-align: left; }
           if (d1 !== 0) return d1 * mult;
           return ((a.pvpsOcorr || 0) - (b.pvpsOcorr || 0)) * mult;
         }
+        if (key === 'alocNcOc') {
+          const d1 = (a.alocNc || 0) - (b.alocNc || 0);
+          if (d1 !== 0) return d1 * mult;
+          return ((a.alocOcorr || 0) - (b.alocOcorr || 0)) * mult;
+        }
         if (key === 'vazioObst') {
           const d1 = ((a.pvpsVazio || 0) + (a.pvpsObst || 0)) - ((b.pvpsVazio || 0) + (b.pvpsObst || 0));
           if (d1 !== 0) return d1 * mult;
@@ -1667,6 +1636,12 @@ td.left { text-align: left; }
       if (s) return JSON.parse(s);
     } catch (e) {}
     return JSON.parse(JSON.stringify(DEFAULT_OWNERS));
+  }
+
+  function saveOwnersToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(owners));
+    } catch (e) {}
   }
 
   function brlCompact(v) {
@@ -2196,7 +2171,7 @@ td.left { text-align: left; }
       if (exp) az.vencido++;
     }
 
-    const allZones = Array.from(allZSet).sort();
+    const allZones = Array.from(allZSet).sort(cmpNatural);
     const assignedSet = new Set(Object.keys(zToOwner));
     const unassignedList = allZones.filter(z => !assignedSet.has(z));
 
@@ -2327,15 +2302,6 @@ td.left { text-align: left; }
       const aOc = al ? al.ocorr : 0;
       const aVaz = al ? al.vazio : 0;
       const estVal = estByZone[z] || 0;
-      const scoreCrit = Math.round(
-        avRs +
-        (pNc * 120) +
-        (pOc * 45) +
-        (pVenc * 60) +
-        (aNc * 100) +
-        (aOc * 35) +
-        (aVaz * 15)
-      );
       const avPctEst = estVal > 0 ? (avRs / estVal) * 100 : 0;
 
       return {
@@ -2355,10 +2321,9 @@ td.left { text-align: left; }
         alocVazio: aVaz,
         alocTotal: al ? al.total : 0,
         movEstoque: estVal,
-        avPctEst,
-        scoreCrit
+        avPctEst
       };
-    }).sort((a, b) => (b.scoreCrit - a.scoreCrit) || (b.avariaRS - a.avariaRS));
+    }).sort((a, b) => (b.avariaRS - a.avariaRS) || (b.pvpsNc - a.pvpsNc) || (b.alocNc - a.alocNc));
 
     document.getElementById('kAvRs').textContent = brlCompact(totAvRs);
     document.getElementById('kPvNc').textContent = tNc + ' / ' + tOc;
@@ -2437,17 +2402,17 @@ td.left { text-align: left; }
         valHtml = '<span class="' + (r.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.avariaRS) + '</span>';
       }
 
-      h1 += '<tr data-owner="' + r.responsavel + '" style="cursor:pointer;" class="' + (selectedOwner === r.responsavel ? 'selected-row' : '') + '">' +
+      h1 += '<tr data-owner="' + escHtml(r.responsavel) + '" style="cursor:pointer;" class="' + (selectedOwner === r.responsavel ? 'selected-row' : '') + '">' +
         '<td class="ctr"><span class="rank-box ' + (idx === 0 ? 'top1' : '') + '">' + (idx + 1) + 'º</span></td>' +
-        '<td class="ctr"><span class="id-royal" style="' + (r.isUnassignedGroup ? 'color:var(--red);font-weight:800;' : '') + '">' + r.responsavel.toUpperCase() + '</span></td>' +
-        '<td class="ctr">' + r.zonas.map(z => '<span class="pill-zone ' + (r.isUnassignedGroup ? 'unassigned' : '') + '">' + z + '</span>').join('') + '</td>' +
+        '<td class="ctr"><span class="id-royal" style="' + (r.isUnassignedGroup ? 'color:var(--red);font-weight:800;' : '') + '">' + escHtml(r.responsavel.toUpperCase()) + '</span></td>' +
+        '<td class="ctr">' + r.zonas.map(z => '<span class="pill-zone ' + (r.isUnassignedGroup ? 'unassigned' : '') + '">' + escHtml(z) + '</span>').join('') + '</td>' +
         '<td class="ctr">' + valHtml + '</td>' +
       '</tr>';
     });
     h1 += '</tbody></table>';
     p1.innerHTML = h1;
 
-    /* PAINEL 2: Top 10 Zonas Críticas */
+    /* PAINEL 2: Top 10 Zonas */
     const sortedP2All = sortItems(zoneSummary, 'p2');
     const topZones = sortedP2All.slice(0, 10);
     document.getElementById('p2Badge').textContent = zoneSummary.length + ' ZONAS';
@@ -2455,4 +2420,576 @@ td.left { text-align: left; }
     let h2 = '<table><thead><tr>' +
       '<th>#</th>' +
       thHtml('p2', 'zona', 'ZONA', '') +
-      thHtml('p2', 'responsavel',
+      thHtml('p2', 'responsavel', 'DONO', '') +
+      thHtml('p2', 'avariaRS', 'AVARIA', '') +
+      '</tr></thead><tbody>';
+
+    topZones.forEach((z, idx) => {
+      const isUn = z.responsavel === 'FORA DA LISTA';
+      h2 += '<tr data-zone="' + escHtml(z.zona) + '" style="cursor:pointer;">' +
+        '<td class="ctr"><span class="rank-box ' + (idx === 0 ? 'top1' : '') + '">' + (idx + 1) + 'º</span></td>' +
+        '<td class="ctr"><span class="pill-zone ' + (isUn ? 'unassigned' : '') + '">' + escHtml(z.zona) + '</span></td>' +
+        '<td class="ctr"><span class="id-royal" style="' + (isUn ? 'color:var(--red);font-weight:800;' : '') + '">' + escHtml(z.responsavel) + '</span></td>' +
+        '<td class="ctr"><span class="' + (z.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(z.avariaRS) + '</span></td>' +
+      '</tr>';
+    });
+    h2 += '</tbody></table>';
+    p2.innerHTML = h2;
+
+    /* PAINEL 3: Todos os Responsáveis */
+    const qOwner = str(document.getElementById('qOwner').value).toLowerCase();
+    const filteredOwners = ownerSummary.filter(r => {
+      if (!qOwner) return true;
+      return r.responsavel.toLowerCase().indexOf(qOwner) > -1 ||
+        r.zonas.some(z => z.toLowerCase().indexOf(qOwner) > -1) ||
+        r.topMotivo.toLowerCase().indexOf(qOwner) > -1;
+    });
+    const sortedP3 = sortItems(filteredOwners, 'p3');
+    document.getElementById('p3Title').textContent = 'TODOS OS RESPONSÁVEIS (' + sortedP3.length + ')';
+
+    let h3 = '<table><thead><tr>' +
+      thHtml('p3', 'responsavel', 'RESPONSÁVEL', '') +
+      thHtml('p3', 'avariaRS', 'AVARIA', '') +
+      thHtml('p3', 'pvpsNcOc', 'PVPS', '') +
+      thHtml('p3', 'alocNcOc', 'ALOC.', '') +
+      '<th>FOLHA</th>' +
+      '</tr></thead><tbody>';
+
+    sortedP3.forEach(r => {
+      const isSel = selectedOwner === r.responsavel;
+      const pvCls = r.pvpsNc > 0 ? 'bad' : (r.pvpsOcorr > 0 ? 'warn' : 'ok');
+      const alCls = r.alocNc > 0 ? 'bad' : (r.alocOcorr > 0 ? 'warn' : 'ok');
+      h3 += '<tr data-owner="' + escHtml(r.responsavel) + '" style="cursor:pointer;" class="' + (isSel ? 'selected-row' : '') + '">' +
+        '<td class="left">' +
+          '<div class="id-royal" style="' + (r.isUnassignedGroup ? 'color:var(--red);font-weight:800;' : '') + '">' + escHtml(r.responsavel) + '</div>' +
+          '<div class="sub-motivo" title="' + escHtml(r.topMotivo) + '">' + escHtml(r.topMotivo) + '</div>' +
+        '</td>' +
+        '<td class="ctr">' +
+          '<span class="' + (r.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.avariaRS) + '</span>' +
+          '<div class="sub-pct">' + r.avPctEst.toFixed(1).replace('.', ',') + '% est.</div>' +
+        '</td>' +
+        '<td class="ctr"><span class="pill-pvps ' + pvCls + '">' + r.pvpsNc + ' / ' + r.pvpsOcorr + '</span></td>' +
+        '<td class="ctr"><span class="pill-pvps ' + alCls + '">' + r.alocNc + ' / ' + r.alocOcorr + '</span></td>' +
+        '<td class="ctr"><button type="button" class="btn-folha" data-open-folha="' + escHtml(r.responsavel) + '">Folha</button></td>' +
+      '</tr>';
+    });
+    h3 += '</tbody></table>';
+    p3.innerHTML = h3;
+
+    /* PAINEL 4: Detalhe por Zona */
+    const chipWrap = document.getElementById('p4FilterChipWrap');
+    let allowedZonesSet = null;
+    if (selectedOwner) {
+      const foundOw = ownerSummary.find(x => x.responsavel === selectedOwner);
+      if (foundOw) {
+        allowedZonesSet = new Set(foundOw.zonas);
+        chipWrap.style.display = 'flex';
+        chipWrap.innerHTML = '<span class="filter-active-badge">Filtro: ' + escHtml(selectedOwner) +
+          ' <button type="button" class="filter-clear-btn" id="btnClearOwnerFilter" title="Limpar filtro de responsável">×</button></span>';
+      } else {
+        selectedOwner = null;
+        chipWrap.style.display = 'none';
+      }
+    } else {
+      chipWrap.style.display = 'none';
+      chipWrap.innerHTML = '';
+    }
+
+    const qZone = str(document.getElementById('qZone').value).toLowerCase();
+    const filteredZones = zoneSummary.filter(z => {
+      if (allowedZonesSet && !allowedZonesSet.has(z.zona)) return false;
+      if (!qZone) return true;
+      return z.zona.toLowerCase().indexOf(qZone) > -1 ||
+        z.responsavel.toLowerCase().indexOf(qZone) > -1 ||
+        z.topMotivo.toLowerCase().indexOf(qZone) > -1;
+    });
+    const sortedP4 = sortItems(filteredZones, 'p4');
+    document.getElementById('p4Title').textContent = 'DETALHE POR ZONA (' + sortedP4.length + ')';
+
+    let h4 = '<table><thead><tr>' +
+      thHtml('p4', 'zona', 'ZONA', '') +
+      thHtml('p4', 'avariaRS', 'AVARIA', '') +
+      thHtml('p4', 'pvpsNc', 'PVPS NC', '') +
+      thHtml('p4', 'alocNc', 'ALOC NC', '') +
+      thHtml('p4', 'movEstoque', 'ESTOQUE', '') +
+      '</tr></thead><tbody>';
+
+    sortedP4.forEach(z => {
+      const isUn = z.responsavel === 'FORA DA LISTA';
+      h4 += '<tr>' +
+        '<td class="ctr">' +
+          '<span class="pill-zone ' + (isUn ? 'unassigned' : '') + '">' + escHtml(z.zona) + '</span>' +
+          '<div class="sub-motivo" title="' + escHtml(z.topMotivo) + '">' + escHtml(z.topMotivo) + '</div>' +
+        '</td>' +
+        '<td class="ctr"><span class="' + (z.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(z.avariaRS) + '</span></td>' +
+        '<td class="ctr"><span class="pill-pvps ' + (z.pvpsNc > 0 ? 'bad' : 'ok') + '">' + z.pvpsNc + '</span></td>' +
+        '<td class="ctr"><span class="pill-pvps ' + (z.alocNc > 0 ? 'bad' : 'ok') + '">' + z.alocNc + '</span></td>' +
+        '<td class="ctr"><span class="' + (z.movEstoque === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(z.movEstoque) + '</span></td>' +
+      '</tr>';
+    });
+    h4 += '</tbody></table>';
+    p4.innerHTML = h4;
+
+    /* TABELA COMPLETA */
+    const qFull = str(document.getElementById('qFull').value).toLowerCase();
+    const filteredFull = ownerSummary.filter(r => {
+      if (!qFull) return true;
+      return r.responsavel.toLowerCase().indexOf(qFull) > -1 ||
+        r.zonas.some(z => z.toLowerCase().indexOf(qFull) > -1) ||
+        r.topMotivo.toLowerCase().indexOf(qFull) > -1;
+    });
+    const sortedFull = sortItems(filteredFull, 'full');
+
+    let hf = '<table><thead><tr>' +
+      thHtml('full', 'responsavel', 'RESPONSÁVEL', '') +
+      thHtml('full', 'zonas', 'ZONAS', '') +
+      thHtml('full', 'avariaRS', 'AVARIA (R$)', '') +
+      thHtml('full', 'avariaQtd', 'QTD AV.', '') +
+      thHtml('full', 'topMotivo', 'MOTIVO PRINCIPAL', '') +
+      thHtml('full', 'pvpsNcOc', 'PVPS NC/OC', '') +
+      thHtml('full', 'pvpsPendPul', 'PEND. PUL', '') +
+      thHtml('full', 'pvpsVencido', 'VENCIDOS', '') +
+      thHtml('full', 'vazioObst', 'VAZ/OBST', '') +
+      thHtml('full', 'alocNcOc', 'ALOC NC/OC', '') +
+      thHtml('full', 'movEstoque', 'MOV. ESTOQUE', '') +
+      thHtml('full', 'avPctEst', '% AV/EST', '') +
+      '<th>FOLHA</th>' +
+      '</tr></thead><tbody>';
+
+    sortedFull.forEach(r => {
+      hf += '<tr>' +
+        '<td class="ctr"><span class="id-royal" style="' + (r.isUnassignedGroup ? 'color:var(--red);font-weight:800;' : '') + '">' + escHtml(r.responsavel) + '</span></td>' +
+        '<td class="ctr">' + r.zonas.map(z => '<span class="pill-zone ' + (r.isUnassignedGroup ? 'unassigned' : '') + '">' + escHtml(z) + '</span>').join('') + '</td>' +
+        '<td class="ctr"><span class="' + (r.avariaRS === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.avariaRS) + '</span></td>' +
+        '<td class="ctr"><span class="val-strong">' + r.avariaQtd.toLocaleString('pt-BR') + '</span></td>' +
+        '<td class="ctr"><div class="motivo-cell" title="' + escHtml(r.topMotivo) + '">' + escHtml(r.topMotivo) + '</div></td>' +
+        '<td class="ctr"><span class="pill-pvps ' + (r.pvpsNc > 0 ? 'bad' : (r.pvpsOcorr > 0 ? 'warn' : 'ok')) + '">' + r.pvpsNc + ' / ' + r.pvpsOcorr + '</span></td>' +
+        '<td class="ctr"><span class="val-strong">' + r.pvpsPendPul + '</span></td>' +
+        '<td class="ctr"><span class="pill-pvps ' + (r.pvpsVencido > 0 ? 'bad' : 'ok') + '">' + r.pvpsVencido + '</span></td>' +
+        '<td class="ctr"><span class="val-strong">' + r.pvpsVazio + ' / ' + r.pvpsObst + '</span></td>' +
+        '<td class="ctr"><span class="pill-pvps ' + (r.alocNc > 0 ? 'bad' : (r.alocOcorr > 0 ? 'warn' : 'ok')) + '">' + r.alocNc + ' / ' + r.alocOcorr + '</span></td>' +
+        '<td class="ctr"><span class="' + (r.movEstoque === 0 ? 'val-zero' : 'val-strong') + '">' + brlCompact(r.movEstoque) + '</span></td>' +
+        '<td class="ctr"><span class="val-strong">' + r.avPctEst.toFixed(1).replace('.', ',') + '%</span></td>' +
+        '<td class="ctr"><button type="button" class="btn-folha" data-open-folha="' + escHtml(r.responsavel) + '">Folha</button></td>' +
+      '</tr>';
+    });
+    hf += '</tbody></table>';
+    fullB.innerHTML = hf;
+  }
+
+  function openDossier(ownerName) {
+    const owObj = ownerSummary.find(x => x.responsavel === ownerName);
+    if (!owObj) return;
+    activeDossierOwner = ownerName;
+
+    const zSet = new Set(owObj.zonas);
+    const cut = (document.getElementById('cutMonth').value || '2026-11').split('-');
+    const cy = parseInt(cut[0], 10) || 2026;
+    const cm = parseInt(cut[1], 10) || 11;
+
+    const owAv = avRows.filter(r => zSet.has(r.zona));
+    const owPv = pvRows.filter(r => zSet.has(r.zonaSep) || (r.zonaPul && zSet.has(r.zonaPul)));
+    const owAloc = alocRows.filter(r => zSet.has(r.zona));
+
+    const onlyCrit = document.getElementById('dosOnlyCrit') ? document.getElementById('dosOnlyCrit').checked : false;
+    const showAv = document.getElementById('dosShowAv') ? document.getElementById('dosShowAv').checked : true;
+    const showPv = document.getElementById('dosShowPv') ? document.getElementById('dosShowPv').checked : true;
+    const showAloc = document.getElementById('dosShowAloc') ? document.getElementById('dosShowAloc').checked : true;
+
+    const pvFiltered = owPv.filter(r => {
+      if (!onlyCrit) return true;
+      return r.sitAud === 'nao_conforme' ||
+        r.sitAud === 'ocorrencia' ||
+        r.sitAud === 'pendente_pul' ||
+        isExp(r.valSep, cy, cm) ||
+        isExp(r.valPul, cy, cm) ||
+        r.endSitSep === 'Vazio' ||
+        r.endSitPul === 'Vazio' ||
+        r.endSitPul === 'Obstruído';
+    });
+
+    const alocFiltered = owAloc.filter(r => {
+      if (!onlyCrit) return true;
+      return r.sitAud === 'nao_conforme' ||
+        r.sitAud === 'ocorrencia' ||
+        r.endSit.toLowerCase() === 'vazio' ||
+        isExp(r.valConf, cy, cm) ||
+        isExp(r.valSist, cy, cm);
+    });
+
+    document.getElementById('dosTitle').textContent = 'FOLHA DE AÇÃO — ' + ownerName.toUpperCase();
+    document.getElementById('dosSub').textContent =
+      'Zonas: ' + owObj.zonas.join(', ') + ' • Corte Validade: ' + String(cm).padStart(2, '0') + '/' + cy + ' • CD04 Bahia';
+
+    let bodyHtml = '';
+    bodyHtml += '<div class="dossier-kpis">' +
+      '<div class="d-kpi danger"><div class="d-kpi-lbl">Avarias da Equipe</div><div class="d-kpi-val">' + brlCompact(owObj.avariaRS) + '</div><div class="d-kpi-sub">' + owObj.avariaQtd.toLocaleString('pt-BR') + ' un. • Motivo: ' + escHtml(owObj.topMotivo) + '</div></div>' +
+      '<div class="d-kpi warn"><div class="d-kpi-lbl">PVPS NC / Ocorr.</div><div class="d-kpi-val">' + owObj.pvpsNc + ' / ' + owObj.pvpsOcorr + '</div><div class="d-kpi-sub">' + owObj.pvpsVencido + ' vencidos • ' + owObj.pvpsPendPul + ' pend. PUL</div></div>' +
+      '<div class="d-kpi warn"><div class="d-kpi-lbl">Alocação NC / Ocorr.</div><div class="d-kpi-val">' + owObj.alocNc + ' / ' + owObj.alocOcorr + '</div><div class="d-kpi-sub">' + owObj.alocVazio + ' vazios • ' + owObj.alocTotal + ' aud.</div></div>' +
+      '<div class="d-kpi info"><div class="d-kpi-lbl">Mov. Estoque / % Av</div><div class="d-kpi-val">' + brlCompact(owObj.movEstoque) + '</div><div class="d-kpi-sub">' + owObj.avPctEst.toFixed(1).replace('.', ',') + '% sobre estoque</div></div>' +
+    '</div>';
+
+    bodyHtml += '<div class="dossier-filters no-print">' +
+      '<div class="dossier-filter-group">' +
+        '<label class="dos-chk-pill crit-pill"><input type="checkbox" id="dosOnlyCrit" ' + (onlyCrit ? 'checked' : '') + '> Somente Não Conformidades / Críticos</label>' +
+      '</div>' +
+      '<div class="dossier-filter-group">' +
+        '<label class="dos-chk-pill"><input type="checkbox" id="dosShowAv" ' + (showAv ? 'checked' : '') + '> Avarias (' + owAv.length + ')</label>' +
+        '<label class="dos-chk-pill"><input type="checkbox" id="dosShowPv" ' + (showPv ? 'checked' : '') + '> PVPS (' + pvFiltered.length + ')</label>' +
+        '<label class="dos-chk-pill"><input type="checkbox" id="dosShowAloc" ' + (showAloc ? 'checked' : '') + '> Alocação (' + alocFiltered.length + ')</label>' +
+      '</div>' +
+    '</div>';
+
+    if (showAv) {
+      bodyHtml += '<div class="dossier-sec"><div class="dossier-sec-head"><span>1. Avarias Registradas (' + owAv.length + ')</span><span>' + brlCompact(owObj.avariaRS) + '</span></div>';
+      if (owAv.length === 0) {
+        bodyHtml += '<div class="dossier-empty">Nenhuma avaria registrada nas zonas deste responsável.</div>';
+      } else {
+        bodyHtml += '<div class="dossier-table-wrap"><table><thead><tr><th>OK</th><th>Zona</th><th>CODDV</th><th>Produto</th><th>Qtd</th><th>Valor (R$)</th><th>Motivo</th><th>Situação</th></tr></thead><tbody>';
+        owAv.slice(0, 120).forEach(r => {
+          bodyHtml += '<tr>' +
+            '<td class="ctr nowrap-cell"><span class="chk-box"></span></td>' +
+            '<td class="ctr nowrap-cell"><span class="pill-zone">' + escHtml(r.zona) + '</span></td>' +
+            '<td class="ctr nowrap-cell id-royal">' + escHtml(r.coddv) + '</td>' +
+            '<td class="prod-cell">' + escHtml(r.descricao) + '</td>' +
+            '<td class="ctr nowrap-cell">' + r.qtd + '</td>' +
+            '<td class="ctr nowrap-cell val-strong">' + brlCompact(r.valor) + '</td>' +
+            '<td>' + escHtml(r.motivo) + '</td>' +
+            '<td>' + escHtml(r.situacao) + '</td>' +
+          '</tr>';
+        });
+        bodyHtml += '</tbody></table></div>';
+      }
+      bodyHtml += '</div>';
+    }
+
+    if (showPv) {
+      bodyHtml += '<div class="dossier-sec"><div class="dossier-sec-head"><span>2. Auditorias PVPS (' + pvFiltered.length + ')</span><span>' + owObj.pvpsNc + ' NC / ' + owObj.pvpsOcorr + ' Ocorr.</span></div>';
+      if (pvFiltered.length === 0) {
+        bodyHtml += '<div class="dossier-empty">Nenhuma ocorrência PVPS encontrada com o filtro atual.</div>';
+      } else {
+        bodyHtml += '<div class="dossier-table-wrap"><table><thead><tr><th>OK</th><th>Zona SEP</th><th>End. SEP</th><th>End. PUL</th><th>CODDV</th><th>Produto</th><th>Sit. Aud.</th><th>Val. SEP / PUL</th></tr></thead><tbody>';
+        pvFiltered.slice(0, 120).forEach(r => {
+          const bad = r.sitAud === 'nao_conforme' || r.sitAud === 'ocorrencia';
+          bodyHtml += '<tr>' +
+            '<td class="ctr nowrap-cell"><span class="chk-box"></span></td>' +
+            '<td class="ctr nowrap-cell"><span class="pill-zone">' + escHtml(r.zonaSep || '-') + '</span></td>' +
+            '<td class="addr-cell">' + escHtml(r.endSep || '-') + '</td>' +
+            '<td class="addr-cell">' + escHtml(r.endPul || '-') + '</td>' +
+            '<td class="ctr nowrap-cell id-royal">' + escHtml(r.coddv) + '</td>' +
+            '<td class="prod-cell">' + escHtml(r.descricao) + '</td>' +
+            '<td class="ctr nowrap-cell"><span class="pill-pvps ' + (bad ? 'bad' : 'warn') + '">' + escHtml(r.sitAud || '-') + '</span></td>' +
+            '<td class="ctr nowrap-cell">' + escHtml(fmtVal(r.valSep)) + ' / ' + escHtml(fmtVal(r.valPul)) + '</td>' +
+          '</tr>';
+        });
+        bodyHtml += '</tbody></table></div>';
+      }
+      bodyHtml += '</div>';
+    }
+
+    if (showAloc) {
+      bodyHtml += '<div class="dossier-sec"><div class="dossier-sec-head"><span>3. Auditorias de Alocação (' + alocFiltered.length + ')</span><span>' + owObj.alocNc + ' NC / ' + owObj.alocOcorr + ' Ocorr.</span></div>';
+      if (alocFiltered.length === 0) {
+        bodyHtml += '<div class="dossier-empty">Nenhuma ocorrência de alocação encontrada com o filtro atual.</div>';
+      } else {
+        bodyHtml += '<div class="dossier-table-wrap"><table><thead><tr><th>OK</th><th>Zona</th><th>Endereço</th><th>Nível</th><th>CODDV</th><th>Produto</th><th>Sit. Aud.</th><th>Sit. End.</th></tr></thead><tbody>';
+        alocFiltered.slice(0, 120).forEach(r => {
+          const bad = r.sitAud === 'nao_conforme' || r.sitAud === 'ocorrencia';
+          bodyHtml += '<tr>' +
+            '<td class="ctr nowrap-cell"><span class="chk-box"></span></td>' +
+            '<td class="ctr nowrap-cell"><span class="pill-zone">' + escHtml(r.zona) + '</span></td>' +
+            '<td class="addr-cell">' + escHtml(r.endereco || '-') + '</td>' +
+            '<td class="ctr nowrap-cell">' + escHtml(r.nivel || '-') + '</td>' +
+            '<td class="ctr nowrap-cell id-royal">' + escHtml(r.coddv) + '</td>' +
+            '<td class="prod-cell">' + escHtml(r.descricao) + '</td>' +
+            '<td class="ctr nowrap-cell"><span class="pill-pvps ' + (bad ? 'bad' : 'warn') + '">' + escHtml(r.sitAud || '-') + '</span></td>' +
+            '<td class="ctr nowrap-cell">' + escHtml(r.endSit || '-') + '</td>' +
+          '</tr>';
+        });
+        bodyHtml += '</tbody></table></div>';
+      }
+      bodyHtml += '</div>';
+    }
+
+    document.getElementById('dosBody').innerHTML = bodyHtml;
+    document.getElementById('dossierModalBg').classList.add('open');
+
+    ['dosOnlyCrit', 'dosShowAv', 'dosShowPv', 'dosShowAloc'].forEach(id => {
+      const chk = document.getElementById(id);
+      if (chk) {
+        chk.addEventListener('change', () => {
+          if (activeDossierOwner) openDossier(activeDossierOwner);
+        });
+      }
+    });
+  }
+
+  function renderOwnersModal() {
+    const list = document.getElementById('owList');
+    list.innerHTML = '';
+    Object.entries(owners).forEach(([person, zlist]) => {
+      const row = document.createElement('div');
+      row.className = 'ow-row';
+      row.innerHTML =
+        '<input type="text" class="ow-name" value="' + escHtml(person) + '" placeholder="Responsável">' +
+        '<input type="text" class="ow-zones" value="' + escHtml(zlist.join(', ')) + '" placeholder="Ex: NB2, NB3, PB6">' +
+        '<button type="button" class="btn btn-outline-red ow-del" title="Remover">×</button>';
+      row.querySelector('.ow-del').addEventListener('click', () => row.remove());
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById('btnOwners').addEventListener('click', () => {
+    renderOwnersModal();
+    document.getElementById('modalBg').classList.add('open');
+  });
+
+  document.getElementById('btnCancelOw').addEventListener('click', () => {
+    document.getElementById('modalBg').classList.remove('open');
+  });
+
+  document.getElementById('btnAddOw').addEventListener('click', () => {
+    const row = document.createElement('div');
+    row.className = 'ow-row';
+    row.innerHTML =
+      '<input type="text" class="ow-name" value="" placeholder="Nome">' +
+      '<input type="text" class="ow-zones" value="" placeholder="Ex: PB18, TB2">' +
+      '<button type="button" class="btn btn-outline-red ow-del" title="Remover">×</button>';
+    row.querySelector('.ow-del').addEventListener('click', () => row.remove());
+    document.getElementById('owList').appendChild(row);
+  });
+
+  document.getElementById('btnResetOw').addEventListener('click', () => {
+    owners = JSON.parse(JSON.stringify(DEFAULT_OWNERS));
+    saveOwnersToStorage();
+    renderOwnersModal();
+    recalc();
+  });
+
+  document.getElementById('btnSaveOw').addEventListener('click', () => {
+    const next = {};
+    document.querySelectorAll('#owList .ow-row').forEach(row => {
+      const name = str(row.querySelector('.ow-name').value);
+      const zRaw = str(row.querySelector('.ow-zones').value).toUpperCase();
+      if (!name) return;
+      const zArr = zRaw.split(/[\s,;]+/).map(x => x.trim()).filter(Boolean);
+      next[name] = Array.from(new Set(zArr));
+    });
+    owners = next;
+    saveOwnersToStorage();
+    document.getElementById('modalBg').classList.remove('open');
+    recalc();
+  });
+
+  document.getElementById('btnExportOwJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(owners, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'equipe_zonas_cd04.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('inImportOwJson').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        owners = parsed;
+        saveOwnersToStorage();
+        renderOwnersModal();
+        recalc();
+        notify('');
+      } else {
+        notify('JSON inválido para configuração de equipe.');
+      }
+    } catch (err) {
+      notify('Erro ao importar JSON: ' + err.message);
+    }
+    e.target.value = '';
+  });
+
+  document.getElementById('btnCopyWpp').addEventListener('click', async () => {
+    if (!ownerSummary.length) {
+      notify('Carregue ao menos uma planilha para gerar o resumo.');
+      return;
+    }
+    const totAv = ownerSummary.reduce((acc, r) => acc + r.avariaRS, 0);
+    const lines = [
+      '*MONITORAMENTO POR ZONA — CD04 BAHIA*',
+      'Total Avarias: *' + brlCompact(totAv) + '*',
+      ''
+    ];
+    ownerSummary.forEach((r, i) => {
+      lines.push((i + 1) + '. *' + r.responsavel + '* (' + r.zonas.join(', ') + ')');
+      lines.push('   Avaria: ' + brlCompact(r.avariaRS) + ' | PVPS NC/Oc: ' + r.pvpsNc + '/' + r.pvpsOcorr + ' | Aloc NC/Oc: ' + r.alocNc + '/' + r.alocOcorr);
+    });
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      notify('Resumo copiado para a área de transferência.');
+      setTimeout(() => notify(''), 2500);
+    } catch (e) {
+      notify('Não foi possível copiar automaticamente.');
+    }
+  });
+
+  document.getElementById('btnCsv').addEventListener('click', () => {
+    if (!ownerSummary.length) {
+      notify('Nenhum dado disponível para exportar.');
+      return;
+    }
+    const headers = ['Responsavel', 'Zonas', 'Avaria_RS', 'Qtd_Avarias', 'Motivo_Principal', 'PVPS_NC', 'PVPS_Ocorr', 'Aloc_NC', 'Aloc_Ocorr', 'Mov_Estoque'];
+    const csvLines = [headers.join(';')];
+    ownerSummary.forEach(r => {
+      csvLines.push([
+        '"' + r.responsavel.replace(/"/g, '""') + '"',
+        '"' + r.zonas.join(', ') + '"',
+        r.avariaRS.toFixed(2).replace('.', ','),
+        r.avariaQtd,
+        '"' + r.topMotivo.replace(/"/g, '""') + '"',
+        r.pvpsNc,
+        r.pvpsOcorr,
+        r.alocNc,
+        r.alocOcorr,
+        r.movEstoque.toFixed(2).replace('.', ',')
+      ].join(';'));
+    });
+    const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'consolidado_zonas_cd04.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('btnClear').addEventListener('click', async () => {
+    avRows = [];
+    estRows = [];
+    pvRows = [];
+    alocRows = [];
+    selectedOwner = null;
+    notify('');
+    updateTopStatusFromData(null);
+    recalc();
+    await autoSaveToBrowser();
+  });
+
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const v = btn.getAttribute('data-view');
+      const p4 = document.getElementById('panels4');
+      const fc = document.getElementById('fullTableCard');
+      if (v === 'full') {
+        p4.classList.add('hidden');
+        fc.classList.add('active');
+      } else {
+        fc.classList.remove('active');
+        p4.classList.remove('hidden');
+      }
+    });
+  });
+
+  document.getElementById('btnFullscreen').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  document.getElementById('btnPrintDossier').addEventListener('click', () => {
+    document.body.classList.remove('printing-full-table');
+    window.print();
+  });
+
+  document.getElementById('btnPrintFull').addEventListener('click', () => {
+    document.body.classList.add('printing-full-table');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-full-table'), 500);
+  });
+
+  document.getElementById('btnCloseDossier').addEventListener('click', () => {
+    document.getElementById('dossierModalBg').classList.remove('open');
+  });
+
+  document.addEventListener('click', e => {
+    const th = e.target.closest('th.sortable');
+    if (th) {
+      toggleSort(th.getAttribute('data-sort-table'), th.getAttribute('data-sort-key'));
+      return;
+    }
+
+    if (e.target.id === 'btnClearOwnerFilter') {
+      selectedOwner = null;
+      renderAllPanels();
+      return;
+    }
+
+    const folhaBtn = e.target.closest('[data-open-folha]');
+    if (folhaBtn) {
+      e.stopPropagation();
+      openDossier(folhaBtn.getAttribute('data-open-folha'));
+      return;
+    }
+
+    const ownerTr = e.target.closest('tr[data-owner]');
+    if (ownerTr) {
+      const ow = ownerTr.getAttribute('data-owner');
+      selectedOwner = (selectedOwner === ow) ? null : ow;
+      renderAllPanels();
+      return;
+    }
+
+    const zoneTr = e.target.closest('tr[data-zone]');
+    if (zoneTr) {
+      const zName = zoneTr.getAttribute('data-zone');
+      document.getElementById('qZone').value = zName;
+      renderAllPanels();
+    }
+  });
+
+  document.getElementById('inFiles').addEventListener('change', e => {
+    handleFiles(e.target.files);
+    e.target.value = '';
+  });
+
+  const dropZone = document.getElementById('dropZone');
+  const topBar = document.getElementById('topBar');
+  ['dragenter', 'dragover'].forEach(ev => {
+    dropZone.addEventListener(ev, e => {
+      e.preventDefault();
+      topBar.classList.add('drag-over');
+    });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    dropZone.addEventListener(ev, e => {
+      e.preventDefault();
+      topBar.classList.remove('drag-over');
+    });
+  });
+  dropZone.addEventListener('drop', e => {
+    if (e.dataTransfer && e.dataTransfer.files) {
+      handleFiles(e.dataTransfer.files);
+    }
+  });
+
+  document.getElementById('selRankMode').addEventListener('change', renderAllPanels);
+  document.getElementById('qOwner').addEventListener('input', renderAllPanels);
+  document.getElementById('qZone').addEventListener('input', renderAllPanels);
+  document.getElementById('qFull').addEventListener('input', renderAllPanels);
+  document.getElementById('cutMonth').addEventListener('change', () => {
+    recalc();
+    autoSaveToBrowser();
+  });
+
+  recalc();
+  autoRestoreFromBrowser();
+})();
+</script>
+</body>
+</html>
